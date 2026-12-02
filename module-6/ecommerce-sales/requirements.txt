@@ -1,0 +1,10 @@
+pandas>=2.2
+numpy
+scikit-learn>=1.6
+matplotlib
+joblib
+kagglehub
+flask>=3.0
+jupyter
+nbformat
+nbclient

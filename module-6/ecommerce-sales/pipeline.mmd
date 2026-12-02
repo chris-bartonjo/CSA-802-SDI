@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph S[Sources]
+        direction LR
+        A[Orders and items]
+        C[Customers]
+        D[Products and category names]
+        B[Payments]
+        E[Reviews]
+    end
+    subgraph K[Cleaning]
+        direction LR
+        K1[Drop cancelled orders<br/>Brasília time to UTC and local time]
+        K2[Purchase history on<br/>the real customer key]
+        K3[Translate categories<br/>fill gaps by category median]
+        K4[One review and one<br/>payment row per order]
+    end
+    A --> K1
+    C --> K2
+    D --> K3
+    B --> K4
+    E --> K4
+    K --> M[Join with key checks, payment check and outlier flags]
+    subgraph P[Modelling and use]
+        direction LR
+        I[(Integrated dataset<br/>112,101 items)] --> F[Daily sales per category<br/>lag, calendar and<br/>category features] --> T[Three models<br/>time series CV] --> J[model.joblib] --> U[predict.py and<br/>Flask web service]
+    end
+    M --> P

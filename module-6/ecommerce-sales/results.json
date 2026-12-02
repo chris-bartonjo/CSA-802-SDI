@@ -1,0 +1,179 @@
+{
+ "versions": {
+  "pandas": "3.1.1",
+  "scikit-learn": "1.9.1"
+ },
+ "profile": {
+  "rows": {
+   "orders": 99441,
+   "order_items": 112650,
+   "payments": 103886,
+   "reviews": 99224,
+   "customers": 99441,
+   "products": 32951,
+   "category_translation": 71
+  },
+  "columns": {
+   "orders": 8,
+   "order_items": 7,
+   "payments": 5,
+   "reviews": 7,
+   "customers": 5,
+   "products": 9,
+   "category_translation": 2
+  },
+  "cells missing": {
+   "orders": 4908,
+   "order_items": 0,
+   "payments": 0,
+   "reviews": 145903,
+   "customers": 0,
+   "products": 2448,
+   "category_translation": 0
+  },
+  "exact duplicate rows": {
+   "orders": 0,
+   "order_items": 0,
+   "payments": 0,
+   "reviews": 0,
+   "customers": 0,
+   "products": 0,
+   "category_translation": 0
+  },
+  "duplicate keys": {
+   "orders": 0,
+   "order_items": 0,
+   "payments": 0,
+   "reviews": 814,
+   "customers": 0,
+   "products": 0,
+   "category_translation": 0
+  }
+ },
+ "orders_kept": 98207,
+ "orders_total": 99441,
+ "customers": 94990,
+ "repeat_customers": 2888,
+ "local_hour_differs": 0.0527,
+ "payment_gap_orders": 248,
+ "payment_orders": 98199,
+ "outliers_flagged": 1121,
+ "integrated_rows": 112101,
+ "study_items": 111186,
+ "study_revenue": 13393677.120000001,
+ "busiest_day": "2017-11-24",
+ "busiest_sales": 152653.74,
+ "median_day": 20787.05,
+ "dow_mean": {
+  "0": 25.59,
+  "1": 25.0,
+  "2": 24.32,
+  "3": 23.21,
+  "4": 22.77,
+  "5": 17.39,
+  "6": 18.21
+ },
+ "regions": {
+  "sales": {
+   "North": 0.333,
+   "Center-West": 0.859,
+   "Northeast": 1.531,
+   "South": 1.927,
+   "Southeast": 8.744
+  },
+  "aov": {
+   "North": 181.955,
+   "Center-West": 150.509,
+   "Northeast": 165.243,
+   "South": 138.476,
+   "Southeast": 131.111
+  }
+ },
+ "spend_per_customer": 142.1411588912001,
+ "top_categories": [
+  "watches_gifts",
+  "health_beauty",
+  "bed_bath_table",
+  "sports_leisure",
+  "computers_accessories",
+  "furniture_decor",
+  "cool_stuff",
+  "housewares",
+  "auto",
+  "toys",
+  "garden_tools",
+  "baby"
+ ],
+ "train_rows": 6643,
+ "test_rows": 728,
+ "test_start": "2018-06-28",
+ "end": "2018-08-22",
+ "cv": {
+  "Naive (last week)": {
+   "MAE": 1004.0,
+   "RMSE": 1680.0
+  },
+  "Mean of last 7 days": {
+   "MAE": 780.0,
+   "RMSE": 1290.0
+  },
+  "Linear Regression": {
+   "MAE": 1069.0,
+   "RMSE": 1629.0
+  },
+  "Random Forest": {
+   "MAE": 764.0,
+   "RMSE": 1299.0
+  },
+  "Gradient Boosting": {
+   "MAE": 815.0,
+   "RMSE": 1428.0
+  }
+ },
+ "holdout": {
+  "Naive (last week)": {
+   "MAE": 1150.0,
+   "RMSE": 1776.4,
+   "total MAE": 7323.8,
+   "total MAPE %": 26.6
+  },
+  "Mean of last 7 days": {
+   "MAE": 886.5,
+   "RMSE": 1334.3,
+   "total MAE": 6569.2,
+   "total MAPE %": 25.0
+  },
+  "Linear Regression": {
+   "MAE": 848.1,
+   "RMSE": 1297.3,
+   "total MAE": 5634.1,
+   "total MAPE %": 21.2
+  },
+  "Random Forest": {
+   "MAE": 849.0,
+   "RMSE": 1291.4,
+   "total MAE": 5712.0,
+   "total MAPE %": 21.5
+  },
+  "Gradient Boosting": {
+   "MAE": 851.0,
+   "RMSE": 1343.3,
+   "total MAE": 5877.5,
+   "total MAPE %": 21.0
+  }
+ },
+ "best": "Random Forest",
+ "importance": {
+  "mean_7": 351.9,
+  "mean_28": 232.3,
+  "dow": 48.8,
+  "lag_1": 39.6,
+  "category": 11.3,
+  "cat_products": 9.1,
+  "lag_14": 4.4,
+  "day": 3.2
+ },
+ "late_share": 0.07942766702955895,
+ "review_late": 2.5433553251649386,
+ "review_on_time": 4.2117663529905895
+}
