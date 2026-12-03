@@ -1,0 +1,39 @@
+# SHACL shapes: rules the integrated graph must meet (checked with pySHACL after reasoning)
+
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix cdo:  <http://example.org/cdo#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix geo:  <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix shp:  <http://example.org/cdo/shapes#> .
+
+shp:CountryShape a sh:NodeShape ;
+    sh:targetClass cdo:Country ;
+    sh:property [ sh:path cdo:iso3Code ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[A-Z]{3}$" ;
+                  sh:message "A country needs exactly one ISO3 code of three capital letters." ] ;
+    sh:property [ sh:path cdo:iso2Code ; sh:maxCount 1 ; sh:pattern "^[A-Z0-9]{2}$" ] ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ; sh:severity sh:Warning ;
+                  sh:message "No preferred (World Bank) name. The country is known only from the CSV or database." ] ;
+    sh:property [ sh:path cdo:areaKm2 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minExclusive 0 ] ;
+    sh:property [ sh:path cdo:hasCapital ; sh:class cdo:City ] ;
+    sh:property [ sh:path cdo:inRegion ; sh:class cdo:Region ] .
+
+shp:CityShape a sh:NodeShape ;
+    sh:targetClass cdo:City ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path cdo:locatedIn ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cdo:Country ;
+                  sh:message "A city must lie in exactly one known country." ] ;
+    sh:property [ sh:path geo:lat ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive -90 ; sh:maxInclusive 90 ] ;
+    sh:property [ sh:path geo:long ; sh:maxCount 1 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive -180 ; sh:maxInclusive 180 ] ;
+    sh:property [ sh:path cdo:population ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+
+shp:ObservationShape a sh:NodeShape ;
+    sh:targetClass cdo:Observation ;
+    sh:property [ sh:path cdo:refArea ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cdo:Country ] ;
+    sh:property [ sh:path cdo:indicator ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cdo:Indicator ] ;
+    sh:property [ sh:path cdo:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path cdo:fromSource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cdo:DataSource ] ;
+    sh:property [ sh:path cdo:year ; sh:maxCount 1 ; sh:datatype xsd:gYear ] .

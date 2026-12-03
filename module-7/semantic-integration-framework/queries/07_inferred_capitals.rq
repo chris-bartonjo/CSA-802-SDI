@@ -1,0 +1,16 @@
+# title: Capital cities found by the reasoner
+# purpose: CapitalCity is a defined class. No source states it. The OWL RL reasoner infers each member from
+#          the hasCapital link (database) through the inverse property capitalOf. Shown here for low income countries.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?city ?country ?income
+WHERE {
+  ?cap a cdo:CapitalCity ; rdfs:label ?city ; cdo:capitalOf ?c .
+  ?c skos:prefLabel ?country ; cdo:hasIncomeGroup ?ig .
+  ?ig skos:prefLabel ?income .
+  FILTER (STR(?income) = "Low income")
+}
+ORDER BY ?country

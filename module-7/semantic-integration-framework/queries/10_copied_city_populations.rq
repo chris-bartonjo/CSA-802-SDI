@@ -1,0 +1,16 @@
+# title: Copied city populations (data error check)
+# purpose: Two or more cities in the same country with exactly the same population of 250,000 or more are very
+#          unlikely. Such pairs point to a figure copied from one row to another in the cities database.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?country ?population (GROUP_CONCAT(DISTINCT ?city; separator=" | ") AS ?cities) (COUNT(DISTINCT ?x) AS ?n)
+WHERE {
+  ?x a cdo:City ; rdfs:label ?city ; cdo:population ?population ; cdo:locatedIn ?c .
+  ?c skos:prefLabel ?country .
+  FILTER (?population >= 250000)
+}
+GROUP BY ?country ?population
+HAVING (COUNT(DISTINCT ?x) > 1)
+ORDER BY DESC(?population)

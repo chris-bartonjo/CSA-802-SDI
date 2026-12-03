@@ -1,0 +1,14 @@
+# title: Largest cities in low income countries
+# purpose: Joins city populations (database) with the income group (World Bank XML) through the shared country IRI.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?city ?country ?cityPopulation
+WHERE {
+  ?ct a cdo:City ; rdfs:label ?city ; cdo:population ?cityPopulation ; cdo:locatedIn ?c .
+  ?c skos:prefLabel ?country ; cdo:hasIncomeGroup <http://example.org/cdo/income/LIC> .
+}
+ORDER BY DESC(?cityPopulation)
+LIMIT 10

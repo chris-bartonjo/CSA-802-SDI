@@ -1,0 +1,37 @@
+# R2RML mapping: relational source (SQLite world_cities.db, tables country and city) -> Country Data Ontology
+# The database already uses ISO3 keys, so countries meet the other sources on the same IRI.
+# Its own country names (for example "Congo (Kinshasa)") are kept as alternative labels.
+# Only cities of 250,000 people or more and all national capitals are mapped (an SQL view).
+
+@prefix rr:   <http://www.w3.org/ns/r2rml#> .
+@prefix cdo:  <http://example.org/cdo#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix geo:  <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<#DbCountry>
+    rr:logicalTable [ rr:tableName "country" ] ;
+    rr:subjectMap [ rr:template "http://example.org/cdo/country/{iso3}" ; rr:class cdo:Country ] ;
+    rr:predicateObjectMap [ rr:predicate cdo:iso3Code ; rr:objectMap [ rr:column "iso3" ] ] ;
+    rr:predicateObjectMap [ rr:predicate skos:altLabel ; rr:objectMap [ rr:column "name" ; rr:language "en" ] ] .
+
+<#DbCity>
+    rr:logicalTable [ rr:sqlQuery """
+        SELECT city_id, name, latitude, longitude, admin_name, population, iso3
+        FROM city
+        WHERE population >= 250000 OR capital = 'primary' """ ] ;
+    rr:subjectMap [ rr:template "http://example.org/cdo/city/{city_id}" ; rr:class cdo:City ] ;
+    rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rr:column "name" ] ] ;
+    rr:predicateObjectMap [ rr:predicate cdo:locatedIn ;
+        rr:objectMap [ rr:template "http://example.org/cdo/country/{iso3}" ] ] ;
+    rr:predicateObjectMap [ rr:predicate geo:lat ; rr:objectMap [ rr:column "latitude" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate geo:long ; rr:objectMap [ rr:column "longitude" ; rr:datatype xsd:decimal ] ] ;
+    rr:predicateObjectMap [ rr:predicate cdo:population ; rr:objectMap [ rr:column "population" ; rr:datatype xsd:integer ] ] ;
+    rr:predicateObjectMap [ rr:predicate cdo:adminArea ; rr:objectMap [ rr:column "admin_name" ] ] .
+
+<#DbCapital>
+    rr:logicalTable [ rr:sqlQuery "SELECT city_id, iso3 FROM city WHERE capital = 'primary'" ] ;
+    rr:subjectMap [ rr:template "http://example.org/cdo/country/{iso3}" ] ;
+    rr:predicateObjectMap [ rr:predicate cdo:hasCapital ;
+        rr:objectMap [ rr:template "http://example.org/cdo/city/{city_id}" ] ] .

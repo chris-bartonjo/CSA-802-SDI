@@ -1,0 +1,16 @@
+# title: Source coverage
+# purpose: How many countries each combination of sources describes after integration on the shared ISO3 IRI.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?worldBank ?factbookCsv ?citiesDb (COUNT(?country) AS ?countries)
+WHERE {
+  ?country a cdo:Country .
+  BIND (EXISTS { ?country skos:prefLabel ?n } AS ?worldBank)
+  BIND (EXISTS { ?o cdo:refArea ?country ; cdo:fromSource <http://example.org/cdo/source/factbook-csv> } AS ?factbookCsv)
+  BIND (EXISTS { ?city cdo:locatedIn ?country } AS ?citiesDb)
+}
+GROUP BY ?worldBank ?factbookCsv ?citiesDb
+ORDER BY DESC(?countries)

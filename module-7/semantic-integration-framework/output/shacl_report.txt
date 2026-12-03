@@ -1,0 +1,183 @@
+Validation Report
+Conforms: False
+Results (30):
+Constraint Violation in MaxCountConstraintComponent (http://www.w3.org/ns/shacl#MaxCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:datatype xsd:decimal ; sh:maxCount Literal("1", datatype=xsd:integer) ; sh:minExclusive Literal("0", datatype=xsd:integer) ; sh:path cdo:areaKm2 ]
+	Focus Node: <http://example.org/cdo/country/PSE>
+	Result Path: cdo:areaKm2
+	Message: More than 1 values on <http://example.org/cdo/country/PSE>->cdo:areaKm2
+Constraint Violation in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Violation
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("A country needs exactly one ISO3 code of three capital letters.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path cdo:iso3Code ; sh:pattern Literal("^[A-Z]{3}$") ]
+	Focus Node: <http://example.org/cdo/country/ESH>
+	Result Path: cdo:iso3Code
+	Message: A country needs exactly one ISO3 code of three capital letters.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/AIA>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/BES>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/BLM>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/COK>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/CXR>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/ESH>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/FLK>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/GGY>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/GLP>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/GUF>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/JEY>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/MSR>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/MTQ>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/MYT>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/NFK>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/NIU>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/PCN>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/REU>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/SGS>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/SHN>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/SPM>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/TWN>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/VAT>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/WLF>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/XGZ>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/XKS>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/XSV>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.
+Validation Result in MinCountConstraintComponent (http://www.w3.org/ns/shacl#MinCountConstraintComponent):
+	Severity: sh:Warning
+	Source Shape: [ sh:maxCount Literal("1", datatype=xsd:integer) ; sh:message Literal("No preferred (World Bank) name. The country is known only from the CSV or database.") ; sh:minCount Literal("1", datatype=xsd:integer) ; sh:path skos:prefLabel ; sh:severity sh:Warning ]
+	Focus Node: <http://example.org/cdo/country/XWB>
+	Result Path: skos:prefLabel
+	Message: No preferred (World Bank) name. The country is known only from the CSV or database.

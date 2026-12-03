@@ -1,0 +1,15 @@
+# title: Name variants resolved to one country
+# purpose: Shows the different names the three sources use for the same country, now joined under one IRI.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?iso3 ?worldBankName (GROUP_CONCAT(DISTINCT STR(?alt); separator=" | ") AS ?otherNames)
+WHERE {
+  ?country cdo:iso3Code ?iso3 ; skos:prefLabel ?worldBankName ; skos:altLabel ?alt .
+  FILTER (LCASE(STR(?alt)) != LCASE(STR(?worldBankName)))
+  VALUES ?iso3 { "COD" "COG" "CIV" "KOR" "PRK" "MMR" "TUR" "GMB" "CZE" "SWZ" "LAO" "TLS" }
+}
+GROUP BY ?iso3 ?worldBankName
+ORDER BY ?iso3

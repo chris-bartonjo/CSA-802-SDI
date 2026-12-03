@@ -1,0 +1,19 @@
+# title: Population consistency (World Bank 2024 vs Factbook CSV)
+# purpose: Compares the two population figures for each country and flags ratios outside 0.9 to 2.2,
+#          the range expected for roughly two decades of change.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?iso3 ?name ?factbook ?worldBank2024 (ROUND(?ratio * 100) / 100 AS ?ratioRounded)
+WHERE {
+  ?country cdo:iso3Code ?iso3 ; skos:prefLabel ?name .
+  ?a cdo:refArea ?country ; cdo:indicator <http://example.org/cdo/indicator/POP_TOTAL> ;
+     cdo:fromSource <http://example.org/cdo/source/factbook-csv> ; cdo:value ?factbook .
+  ?b cdo:refArea ?country ; cdo:indicator <http://example.org/cdo/indicator/POP_TOTAL> ;
+     cdo:fromSource <http://example.org/cdo/source/worldbank-xml> ; cdo:value ?worldBank2024 .
+  BIND (?worldBank2024 / ?factbook AS ?ratio)
+  FILTER (?ratio < 0.9 || ?ratio > 2.2)
+}
+ORDER BY ?ratio

@@ -1,0 +1,25 @@
+# title: East African Community profile
+# purpose: One question that needs all three sources. Names and 2024 figures come from the World Bank XML,
+#          area from the Factbook CSV and the capitals and large cities from the database.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX fn:   <http://example.org/cdo/fn#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?country (GROUP_CONCAT(DISTINCT ?capital; separator=" | ") AS ?capitals) ?population2024
+       (ROUND(?gdp) AS ?gdpPerCapitaUsd2024) ?areaKm2 (ROUND(?population2024 / ?areaKm2) AS ?peoplePerKm2)
+       (COUNT(DISTINCT ?bigCity) AS ?citiesOver250k)
+WHERE {
+  VALUES ?iso3 { "KEN" "UGA" "TZA" "RWA" "BDI" "SSD" "COD" "SOM" }
+  ?c cdo:iso3Code ?iso3 ; skos:prefLabel ?country ; cdo:hasCapital ?cap .
+  ?cap rdfs:label ?capital .
+  ?p cdo:refArea ?c ; cdo:indicator <http://example.org/cdo/indicator/POP_TOTAL> ; cdo:year "2024"^^xsd:gYear ;
+     cdo:value ?population2024 .
+  OPTIONAL { ?g cdo:refArea ?c ; cdo:indicator <http://example.org/cdo/indicator/GDP_PC_USD> ;
+                cdo:year "2024"^^xsd:gYear ; cdo:value ?gdp . }
+  OPTIONAL { ?c cdo:areaKm2 ?areaKm2 }
+  OPTIONAL { ?bigCity cdo:locatedIn ?c ; cdo:population ?bp . FILTER (?bp >= 250000) }
+}
+GROUP BY ?country ?population2024 ?gdp ?areaKm2
+ORDER BY DESC(?population2024)

@@ -1,0 +1,23 @@
+# title: Capital city consistency (World Bank XML vs cities database)
+# purpose: Countries where the capital named in the World Bank XML is not written the same way as a capital in
+#          the cities database. Each case is labelled as a spelling difference (accents or punctuation only)
+#          or a different name. fn:nameKey is a custom function (sparql_functions.py).
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX fn:   <http://example.org/cdo/fn#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?iso3 ?worldBankCapital (GROUP_CONCAT(DISTINCT STR(?dbCapital); separator=" | ") AS ?databaseCapitals)
+       (IF(SUM(?same) > 0, "accents or punctuation only", "different name") AS ?difference)
+WHERE {
+  ?country cdo:iso3Code ?iso3 ; cdo:reportedCapitalName ?worldBankCapital ; cdo:hasCapital ?city .
+  ?city rdfs:label ?dbCapital .
+  BIND (IF(fn:nameKey(?dbCapital) = fn:nameKey(?worldBankCapital), 1, 0) AS ?same)
+  FILTER NOT EXISTS {
+    ?country cdo:hasCapital ?c2 . ?c2 rdfs:label ?l2 .
+    FILTER (STR(?l2) = STR(?worldBankCapital))
+  }
+}
+GROUP BY ?iso3 ?worldBankCapital
+ORDER BY DESC(?difference) ?iso3

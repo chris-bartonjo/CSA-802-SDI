@@ -1,0 +1,79 @@
+# RML mapping: XML source (World Bank API v2) -> Country Data Ontology
+# Conflicts handled here: aggregate rows mixed with countries (filtered in the XPath iterator and by
+# function), trailing spaces in names, indicator codes mapped to the shared indicator list, empty values.
+
+@prefix rml:  <http://w3id.org/rml/> .
+@prefix cdo:  <http://example.org/cdo#> .
+@prefix fn:   <http://example.org/cdo/fn#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix geo:  <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<#WbCountries> rml:source "sources/wb_countries.xml" ; rml:referenceFormulation rml:XPath ;
+    rml:iterator "/wb:countries/wb:country[normalize-space(wb:region) != 'Aggregates']" .
+
+<#WbIndicators> rml:source "sources/wb_indicators_2024.xml" ; rml:referenceFormulation rml:XPath ;
+    rml:iterator "/wb:indicators/wb:data[normalize-space(wb:value) != '']" .
+
+<#WbCountry>
+    rml:logicalSource <#WbCountries> ;
+    rml:subjectMap [ rml:template "http://example.org/cdo/country/{@id}" ; rml:class cdo:Country ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:iso3Code ; rml:objectMap [ rml:reference "@id" ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:iso2Code ; rml:objectMap [ rml:reference "wb:iso2Code" ] ] ;
+    rml:predicateObjectMap [ rml:predicate skos:prefLabel ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:name" ] ] ] ;
+        rml:language "en" ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:inRegion ;
+        rml:objectMap [ rml:template "http://example.org/cdo/region/worldbank/{wb:region/@id}" ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:hasIncomeGroup ;
+        rml:objectMap [ rml:template "http://example.org/cdo/income/{wb:incomeLevel/@id}" ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:reportedCapitalName ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:capitalCity" ] ] ] ] ] ;
+    rml:predicateObjectMap [ rml:predicate geo:lat ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:latitude" ] ] ] ;
+        rml:datatype xsd:decimal ] ] ;
+    rml:predicateObjectMap [ rml:predicate geo:long ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:longitude" ] ] ] ;
+        rml:datatype xsd:decimal ] ] .
+
+<#WbRegion>
+    rml:logicalSource <#WbCountries> ;
+    rml:subjectMap [ rml:template "http://example.org/cdo/region/worldbank/{wb:region/@id}" ; rml:class cdo:Region ] ;
+    rml:predicateObjectMap [ rml:predicate skos:inScheme ;
+        rml:object <http://example.org/cdo/scheme/worldbank-regions> ] ;
+    rml:predicateObjectMap [ rml:predicate skos:prefLabel ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:region" ] ] ] ;
+        rml:language "en" ] ] .
+
+<#WbIncomeGroup>
+    rml:logicalSource <#WbCountries> ;
+    rml:subjectMap [ rml:template "http://example.org/cdo/income/{wb:incomeLevel/@id}" ; rml:class cdo:IncomeGroup ] ;
+    rml:predicateObjectMap [ rml:predicate skos:prefLabel ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "wb:incomeLevel" ] ] ] ;
+        rml:language "en" ] ] .
+
+<#WbObservation>
+    rml:logicalSource <#WbIndicators> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:wbObservation ;
+            rml:input [ rml:parameter fn:iso3 ; rml:inputValueMap [ rml:reference "wb:countryiso3code" ] ] ;
+            rml:input [ rml:parameter fn:code ; rml:inputValueMap [ rml:reference "wb:indicator/@id" ] ] ;
+            rml:input [ rml:parameter fn:year ; rml:inputValueMap [ rml:reference "wb:date" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Observation ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:refArea ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:wbCountry ;
+            rml:input [ rml:parameter fn:iso3 ; rml:inputValueMap [ rml:reference "wb:countryiso3code" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:indicator ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:wbIndicator ;
+            rml:input [ rml:parameter fn:code ; rml:inputValueMap [ rml:reference "wb:indicator/@id" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:fromSource ; rml:object <http://example.org/cdo/source/worldbank-xml> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:value ; rml:objectMap [ rml:reference "wb:value" ; rml:datatype xsd:decimal ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:year ; rml:objectMap [ rml:reference "wb:date" ; rml:datatype xsd:gYear ] ] .

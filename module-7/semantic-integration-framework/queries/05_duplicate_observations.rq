@@ -1,0 +1,16 @@
+# title: Duplicate observations
+# purpose: Finds a country with more than one value for the same indicator from the same source.
+PREFIX cdo:  <http://example.org/cdo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?iso3 ?indicatorName ?source (COUNT(?obs) AS ?values) (SUM(?v) AS ?total)
+WHERE {
+  ?obs cdo:refArea ?country ; cdo:indicator ?ind ; cdo:fromSource ?source ; cdo:value ?v .
+  ?country cdo:iso3Code ?iso3 .
+  ?ind skos:prefLabel ?indicatorName .
+}
+GROUP BY ?iso3 ?indicatorName ?source
+HAVING (COUNT(?obs) > 1)
+ORDER BY ?iso3 ?indicatorName

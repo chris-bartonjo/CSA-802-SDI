@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:dct="http://purl.org/dc/terms/"
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db5">
+    <rdf:first rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db3"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2003/01/geo/wgs84_pos#lat">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/indicator/POP_TOTAL">
+    <rdf:type rdf:resource="http://example.org/cdo#Indicator"/>
+    <skos:prefLabel xml:lang="en">Population, total</skos:prefLabel>
+    <skos:notation>SP.POP.TOTL</skos:notation>
+    <rdfs:comment xml:lang="en">Number of residents. Same meaning in the CSV and World Bank sources, so one indicator is shared.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db8">
+    <rdf:first rdf:resource="http://example.org/cdo#City"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db9"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#locatedIn">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">located in</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#City"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#Country"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#refArea">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">reference area</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Observation"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#Country"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#Country">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/cdo#Place"/>
+    <rdfs:label xml:lang="en">Country</rdfs:label>
+    <rdfs:comment xml:lang="en">A country or territory with its own ISO 3166 alpha-3 code.</rdfs:comment>
+    <owl:hasKey rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db1"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#iso2Code">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">ISO 3166 alpha-2 code</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#Observation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/prov#Entity"/>
+    <rdfs:label xml:lang="en">Observation</rdfs:label>
+    <rdfs:comment xml:lang="en">One value of one indicator for one country, with its year (when known) and the source it came from.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#CapitalCity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Capital city</rdfs:label>
+    <rdfs:comment xml:lang="en">Defined class. Any city that is the capital of some country. Members are inferred by a reasoner.</rdfs:comment>
+    <owl:equivalentClass rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db2"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#fromSource">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:subPropertyOf rdf:resource="http://www.w3.org/ns/prov#wasDerivedFrom"/>
+    <rdfs:label xml:lang="en">from source</rdfs:label>
+    <rdfs:range rdf:resource="http://example.org/cdo#DataSource"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#indicator">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">indicator</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Observation"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#Indicator"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db11">
+    <rdf:first rdf:resource="http://example.org/cdo#Indicator"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db12"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#iso3Code">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">ISO 3166 alpha-3 code</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <rdfs:label xml:lang="en">Country Data Ontology</rdfs:label>
+    <dct:description xml:lang="en">Semantic model used to integrate country and city data from CSV, relational and XML sources.</dct:description>
+    <owl:versionInfo>1.0</owl:versionInfo>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#year">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">year</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Observation"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#gYear"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#City">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://example.org/cdo#Place"/>
+    <rdfs:label xml:lang="en">City</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db10">
+    <rdf:first rdf:resource="http://example.org/cdo#IncomeGroup"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db11"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db1">
+    <rdf:first rdf:resource="http://example.org/cdo#iso3Code"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/source/worldbank-xml">
+    <rdf:type rdf:resource="http://example.org/cdo#DataSource"/>
+    <dct:title xml:lang="en">World Bank API v2, country list and 2024 indicators, XML</dct:title>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#areaKm2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="en">area in square kilometres</rdfs:label>
+    <rdfs:comment xml:lang="en">Always stored in km2. The CSV column says square miles but holds km2 (see query 09).</rdfs:comment>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#reportedCapitalName">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="en">reported capital name</rdfs:label>
+    <rdfs:comment xml:lang="en">Capital city name as text in the World Bank metadata. Kept as text and checked against the city data.</rdfs:comment>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="http://example.org/cdo#capitalOf"/>
+    <owl:someValuesFrom rdf:resource="http://example.org/cdo#Country"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#inRegion">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="en">in region</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#Region"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#adminArea">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="en">first-level administrative area</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#City"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db12">
+    <rdf:first rdf:resource="http://example.org/cdo#Observation"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db13"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#Region">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:label xml:lang="en">Region</rdfs:label>
+    <rdfs:comment xml:lang="en">A grouping of countries. World Bank regions and the older CSV regions are kept as two concept schemes.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#Place">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Place</rdfs:label>
+    <rdfs:comment xml:lang="en">Any geographic entity that data can be reported for.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db9">
+    <rdf:first rdf:resource="http://example.org/cdo#Region"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db10"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#Indicator">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Indicator</rdfs:label>
+    <rdfs:comment xml:lang="en">A measured quantity such as total population. Two indicators are never merged unless they measure the same thing.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db7">
+    <rdf:first rdf:resource="http://example.org/cdo#Country"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db8"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#DataSource">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/prov#Entity"/>
+    <rdfs:label xml:lang="en">Data source</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#IncomeGroup">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+    <rdfs:label xml:lang="en">Income group</rdfs:label>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#value">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+    <rdfs:label xml:lang="en">value</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Observation"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#hasCapital">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="en">has capital</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#City"/>
+    <owl:inverseOf rdf:resource="http://example.org/cdo#capitalOf"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/indicator/INFANT_MORTALITY">
+    <rdf:type rdf:resource="http://example.org/cdo#Indicator"/>
+    <skos:prefLabel xml:lang="en">Infant mortality (per 1,000 births)</skos:prefLabel>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#hasIncomeGroup">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="en">has income group</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#Country"/>
+    <rdfs:range rdf:resource="http://example.org/cdo#IncomeGroup"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2004/02/skos/core#notation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/indicator/LITERACY">
+    <rdf:type rdf:resource="http://example.org/cdo#Indicator"/>
+    <skos:prefLabel xml:lang="en">Literacy rate (%)</skos:prefLabel>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <owl:intersectionOf rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db4"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#capitalOf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+    <rdfs:label xml:lang="en">capital of</rdfs:label>
+    <rdfs:subPropertyOf rdf:resource="http://example.org/cdo#locatedIn"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db4">
+    <rdf:first rdf:resource="http://example.org/cdo#City"/>
+    <rdf:rest rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db5"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/indicator/GDP_PC_USD">
+    <rdf:type rdf:resource="http://example.org/cdo#Indicator"/>
+    <skos:prefLabel xml:lang="en">GDP per capita (current US$)</skos:prefLabel>
+    <skos:notation>NY.GDP.PCAP.CD</skos:notation>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/source/cities-db">
+    <rdf:type rdf:resource="http://example.org/cdo#DataSource"/>
+    <dct:title xml:lang="en">World Cities (Kaggle, juanmah, simplemaps basic), loaded into SQLite</dct:title>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/indicator/GDP_PC_FACTBOOK">
+    <rdf:type rdf:resource="http://example.org/cdo#Indicator"/>
+    <skos:prefLabel xml:lang="en">GDP per capita as given in the Factbook CSV</skos:prefLabel>
+    <rdfs:comment xml:lang="en">Labelled GDP ($ per capita) with no method stated. Kept apart from the World Bank current US$ figure because the two cannot be assumed to measure the same thing.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo/source/factbook-csv">
+    <rdf:type rdf:resource="http://example.org/cdo#DataSource"/>
+    <dct:title xml:lang="en">Countries of the World (Kaggle, fernandol), CSV, from the CIA World Factbook, undated snapshot</dct:title>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://purl.org/dc/terms/title">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2004/02/skos/core#altLabel">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.org/cdo#population">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:label xml:lang="en">city population</rdfs:label>
+    <rdfs:domain rdf:resource="http://example.org/cdo#City"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db6">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+    <owl:members rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db7"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ncc574c07f37b470aa452c2de958fb49db13">
+    <rdf:first rdf:resource="http://example.org/cdo#DataSource"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2003/01/geo/wgs84_pos#long">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </rdf:Description>
+</rdf:RDF>

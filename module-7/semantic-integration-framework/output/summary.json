@@ -1,0 +1,51 @@
+{
+  "source_triples": {
+    "Factbook CSV": 5345,
+    "World Bank XML": 4466,
+    "Cities SQLite DB": 20495
+  },
+  "before_reasoning": {
+    "triples": 29616,
+    "countries": 245,
+    "cities": 2796,
+    "observations": 1299,
+    "capital_cities": 0
+  },
+  "after_reasoning": {
+    "triples": 40841,
+    "capital_cities": 250,
+    "places": 3041,
+    "inconsistent_resources": 0
+  },
+  "shacl": {
+    "conforms": false,
+    "issues": {
+      "Violation: areaKm2": {
+        "count": 1,
+        "examples": [
+          "PSE"
+        ]
+      },
+      "Violation: iso3Code": {
+        "count": 1,
+        "examples": [
+          "ESH"
+        ]
+      },
+      "Warning: prefLabel": {
+        "count": 28,
+        "examples": [
+          "AIA",
+          "BES",
+          "BLM",
+          "COK",
+          "CXR",
+          "ESH",
+          "FLK",
+          "GGY"
+        ]
+      }
+    }
+  },
+  "seconds": 10.1
+}

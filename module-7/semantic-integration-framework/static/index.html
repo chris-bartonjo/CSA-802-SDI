@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Country Data Knowledge Graph</title>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700|Material+Icons" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/quasar@2.16.9/dist/quasar.prod.css" rel="stylesheet">
+  <style>
+    body { background: #f5f7fa; }
+    .nav a { color: #fff; text-decoration: none; margin-left: 20px; opacity: .85; }
+    .nav a[aria-current="page"] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+    .query-box textarea { font-family: Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.45; }
+    .caption { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; background: rgba(13,59,102,.94);
+               color: #fff; font-size: 19px; line-height: 1.4; padding: 12px 28px; }
+    .with-caption { padding-bottom: 90px; }
+    .stat .num { font-size: 22px; font-weight: 600; color: #0d3b66; }
+    .stat .lbl { font-size: 12px; color: #666; }
+    .q-table td, .q-table th { font-size: 12.5px; }
+    .query-item.active { background: #e3edf7; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <q-layout view="hHh lpR fFf">
+    <q-header elevated class="bg-primary">
+      <q-toolbar class="no-wrap">
+        <q-toolbar-title class="text-weight-medium">Country Data Knowledge Graph</q-toolbar-title>
+        <q-space></q-space>
+        <nav class="nav no-wrap">
+          <a href="#overview" :aria-current="section==='overview' ? 'page' : null" @click="section='overview'">Overview</a>
+          <a href="#explorer" :aria-current="section==='explorer' ? 'page' : null" @click="section='explorer'">SPARQL explorer</a>
+        </nav>
+      </q-toolbar>
+    </q-header>
+
+    <q-page-container>
+      <div v-if="caption" class="caption">{{ caption }}</div>
+      <q-page padding :class="{'with-caption': caption}">
+        <section id="overview" class="q-mb-lg">
+          <div class="text-subtitle1 text-weight-medium q-mb-sm">Integration run</div>
+          <div class="row q-col-gutter-md" v-if="summary">
+            <div class="col-6 col-md-2" v-for="(n, name) in summary.source_triples" :key="name">
+              <q-card flat bordered class="stat q-pa-md"><div class="num">{{ fmt(n) }}</div>
+                <div class="lbl">triples from {{ name }}</div></q-card>
+            </div>
+            <div class="col-6 col-md-2"><q-card flat bordered class="stat q-pa-md">
+              <div class="num">{{ fmt(summary.after_reasoning.triples) }}</div>
+              <div class="lbl">triples after OWL RL reasoning</div></q-card></div>
+            <div class="col-6 col-md-2"><q-card flat bordered class="stat q-pa-md">
+              <div class="num">{{ summary.before_reasoning.countries }} / {{ fmt(summary.before_reasoning.cities) }}</div>
+              <div class="lbl">countries / cities</div></q-card></div>
+            <div class="col-6 col-md-2"><q-card flat bordered class="stat q-pa-md">
+              <div class="num">{{ shaclIssues }}</div>
+              <div class="lbl">SHACL findings (see report)</div></q-card></div>
+          </div>
+        </section>
+
+        <section id="explorer">
+          <div class="row q-col-gutter-md">
+            <div class="col-12 col-md-4">
+              <q-card flat bordered>
+                <q-card-section class="text-subtitle1 text-weight-medium q-pb-none">Saved queries</q-card-section>
+                <q-list separator>
+                  <q-item v-for="q in queries" :key="q.file" clickable class="query-item"
+                          :class="{active: current && current.file===q.file}" @click="load(q)" :id="'q-' + q.file.slice(0,2)">
+                    <q-item-section>
+                      <q-item-label>{{ q.title }}</q-item-label>
+                      <q-item-label caption>{{ q.file }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-card>
+            </div>
+            <div class="col-12 col-md-8">
+              <q-card flat bordered>
+                <q-card-section>
+                  <div class="text-subtitle1 text-weight-medium">{{ current ? current.title : 'SPARQL query' }}</div>
+                  <div class="text-caption text-grey-8 q-mb-sm" v-if="current">{{ current.purpose }}</div>
+                  <q-input v-model="text" type="textarea" outlined autogrow class="query-box" input-style="min-height: 160px"></q-input>
+                  <div class="row items-center q-mt-sm">
+                    <q-btn id="run" color="primary" icon="play_arrow" label="Run query" :loading="busy" @click="run" no-caps></q-btn>
+                    <div class="q-ml-md text-caption text-grey-8" v-if="result">{{ result.rows.length }} rows in {{ result.ms }} ms</div>
+                  </div>
+                  <q-banner v-if="error" class="bg-red-1 text-red-9 q-mt-sm" dense>{{ error }}</q-banner>
+                </q-card-section>
+                <q-table v-if="result" flat dense :rows="tableRows" :columns="tableCols" row-key="_i"
+                         :pagination="{rowsPerPage: 12}" class="q-mx-md q-mb-md" bordered></q-table>
+              </q-card>
+            </div>
+          </div>
+        </section>
+      </q-page>
+    </q-page-container>
+  </q-layout>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quasar@2.16.9/dist/quasar.umd.prod.js"></script>
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+const app = createApp({
+  setup() {
+    const summary = ref(null), queries = ref([]), current = ref(null), text = ref('');
+    const result = ref(null), error = ref(''), busy = ref(false), caption = ref(''), section = ref('explorer');
+    const fmt = n => Number(n).toLocaleString('en-US');
+    const short = v => {
+      if (/^-?\d+(\.\d+)?$/.test(v)) {             // numbers: thousands separators above 9,999
+        const n = Number(v);
+        return Math.abs(n) >= 10000 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 })
+                                    : String(Math.round(n * 100) / 100);
+      }
+      return v.replace(/^http:\/\/example\.org\/cdo\/(source\/)?/, '');
+    };
+    const shaclIssues = computed(() => summary.value
+      ? Object.values(summary.value.shacl.issues).reduce((a, b) => a + b.count, 0) : '');
+    const tableCols = computed(() => (result.value ? result.value.columns : []).map(c =>
+      ({ name: c, label: c, field: c, align: 'left', sortable: true })));
+    const tableRows = computed(() => (result.value ? result.value.rows : []).map((r, i) => {
+      const o = { _i: i }; result.value.columns.forEach((c, j) => { o[c] = short(r[j]); }); return o; }));
+    function load(q) { current.value = q; text.value = q.query; result.value = null; error.value = ''; }
+    async function run() {
+      busy.value = true; error.value = '';
+      try {
+        const r = await fetch('/api/sparql', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                               body: JSON.stringify({ query: text.value }) });
+        const d = await r.json();
+        if (d.error) { error.value = d.error; result.value = null; } else { result.value = d; }
+      } finally { busy.value = false; }
+    }
+    onMounted(async () => {
+      summary.value = await (await fetch('/api/summary')).json();
+      queries.value = await (await fetch('/api/queries')).json();
+      if (queries.value.length) load(queries.value[0]);
+    });
+    // used by the demo recorder to show a caption bar
+    window.setCaption = t => { caption.value = t; };
+    window.loadQuery = file => { const q = queries.value.find(x => x.file.startsWith(file)); if (q) load(q); };
+    window.runQuery = run;
+    window.newQuery = () => { current.value = null; text.value = ''; result.value = null; error.value = ''; };
+    return { summary, queries, current, text, result, error, busy, caption, section, fmt, shaclIssues,
+             tableCols, tableRows, load, run };
+  }
+});
+app.use(Quasar, { config: { brand: { primary: '#0d3b66' } } });
+app.mount('#app');
+</script>
+</body>
+</html>

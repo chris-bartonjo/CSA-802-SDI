@@ -1,0 +1,122 @@
+# RML mapping: CSV source (countries_of_the_world.csv) -> Country Data Ontology
+# Conflicts handled here: country names without codes (crosswalk), padded text, comma decimals,
+# an area column whose header says square miles although the values are km2, upper-case region names and an undated snapshot (no year is asserted).
+
+@prefix rml:  <http://w3id.org/rml/> .
+@prefix cdo:  <http://example.org/cdo#> .
+@prefix fn:   <http://example.org/cdo/fn#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<#CsvSource> rml:source "sources/countries_of_the_world.csv" ; rml:referenceFormulation rml:CSV .
+
+# ---- the country itself, linked to the shared ISO3 IRI through the crosswalk
+<#FactbookCountry>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:countryFromName ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Country ] ;
+    rml:predicateObjectMap [ rml:predicate skos:altLabel ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:trim ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:language "en" ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:areaKm2 ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:areaKm2 ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Area (sq. mi.)" ] ] ] ;
+        rml:datatype xsd:decimal ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:inRegion ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:factbookRegion ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Region" ] ] ] ;
+        rml:termType rml:IRI ] ] .
+
+# ---- the older Factbook regions, kept as their own SKOS concept scheme
+<#FactbookRegion>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:factbookRegion ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Region" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Region ] ;
+    rml:predicateObjectMap [ rml:predicate skos:inScheme ;
+        rml:object <http://example.org/cdo/scheme/factbook-regions> ] ;
+    rml:predicateObjectMap [ rml:predicate skos:prefLabel ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:titleCase ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Region" ] ] ] ;
+        rml:language "en" ] ] .
+
+# ---- observations: one per row and indicator, provenance to the CSV source, no year asserted
+<#FactbookPopulation>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:factbookObservation ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ;
+            rml:input [ rml:parameter fn:indicator ; rml:inputValueMap [ rml:constant "POP_TOTAL" ] ] ;
+            rml:input [ rml:parameter fn:value ; rml:inputValueMap [ rml:reference "Population" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Observation ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:refArea ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:countryFromName ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:indicator ; rml:object <http://example.org/cdo/indicator/POP_TOTAL> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:fromSource ; rml:object <http://example.org/cdo/source/factbook-csv> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:value ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:decimalComma ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Population" ] ] ] ;
+        rml:datatype xsd:decimal ] ] .
+
+<#FactbookGdp>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:factbookObservation ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ;
+            rml:input [ rml:parameter fn:indicator ; rml:inputValueMap [ rml:constant "GDP_PC_FACTBOOK" ] ] ;
+            rml:input [ rml:parameter fn:value ; rml:inputValueMap [ rml:reference "GDP ($ per capita)" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Observation ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:refArea ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:countryFromName ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:indicator ; rml:object <http://example.org/cdo/indicator/GDP_PC_FACTBOOK> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:fromSource ; rml:object <http://example.org/cdo/source/factbook-csv> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:value ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:decimalComma ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "GDP ($ per capita)" ] ] ] ;
+        rml:datatype xsd:decimal ] ] .
+
+<#FactbookLiteracy>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:factbookObservation ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ;
+            rml:input [ rml:parameter fn:indicator ; rml:inputValueMap [ rml:constant "LITERACY" ] ] ;
+            rml:input [ rml:parameter fn:value ; rml:inputValueMap [ rml:reference "Literacy (%)" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Observation ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:refArea ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:countryFromName ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:indicator ; rml:object <http://example.org/cdo/indicator/LITERACY> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:fromSource ; rml:object <http://example.org/cdo/source/factbook-csv> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:value ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:decimalComma ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Literacy (%)" ] ] ] ;
+        rml:datatype xsd:decimal ] ] .
+
+<#FactbookInfantMortality>
+    rml:logicalSource <#CsvSource> ;
+    rml:subjectMap [
+        rml:functionExecution [ rml:function fn:factbookObservation ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ;
+            rml:input [ rml:parameter fn:indicator ; rml:inputValueMap [ rml:constant "INFANT_MORTALITY" ] ] ;
+            rml:input [ rml:parameter fn:value ; rml:inputValueMap [ rml:reference "Infant mortality (per 1000 births)" ] ] ] ;
+        rml:termType rml:IRI ; rml:class cdo:Observation ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:refArea ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:countryFromName ;
+            rml:input [ rml:parameter fn:name ; rml:inputValueMap [ rml:reference "Country" ] ] ] ;
+        rml:termType rml:IRI ] ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:indicator ; rml:object <http://example.org/cdo/indicator/INFANT_MORTALITY> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:fromSource ; rml:object <http://example.org/cdo/source/factbook-csv> ] ;
+    rml:predicateObjectMap [ rml:predicate cdo:value ; rml:objectMap [
+        rml:functionExecution [ rml:function fn:decimalComma ;
+            rml:input [ rml:parameter fn:text ; rml:inputValueMap [ rml:reference "Infant mortality (per 1000 births)" ] ] ] ;
+        rml:datatype xsd:decimal ] ] .

@@ -1,0 +1,12 @@
+# title: Area unit check (does the CSV area column really hold square miles?)
+# purpose: The CSV header says square miles. Earth has about 148.94 million km2 of land (CIA World Factbook).
+#          The CSV areas are summed as km2 and as converted square miles. Only one reading can be right.
+PREFIX cdo:  <http://example.org/cdo#>
+
+SELECT (COUNT(?c) AS ?countries)
+       (ROUND(SUM(?area) / 1000) / 1000 AS ?totalMillionKm2IfKm2)
+       (ROUND(SUM(?area) * 2.589988 / 1000) / 1000 AS ?totalMillionKm2IfSquareMiles)
+       (148.94 AS ?earthLandMillionKm2)
+WHERE {
+  ?c a cdo:Country ; cdo:areaKm2 ?area .
+}

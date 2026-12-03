@@ -1,0 +1,192 @@
+@prefix cdo:  <http://example.org/cdo#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix geo:  <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+
+# Country Data Ontology (CDO)
+# One shared model for three heterogeneous sources: a CSV file (country facts), a relational
+# database (countries and cities) and World Bank XML (country metadata and 2024 indicators).
+
+<http://example.org/cdo> a owl:Ontology ;
+    rdfs:label "Country Data Ontology"@en ;
+    dct:description "Semantic model used to integrate country and city data from CSV, relational and XML sources."@en ;
+    owl:versionInfo "1.0" .
+
+# ---------------------------------------------------------------- classes
+
+cdo:Place a owl:Class ;
+    rdfs:label "Place"@en ;
+    rdfs:comment "Any geographic entity that data can be reported for."@en .
+
+cdo:Country a owl:Class ;
+    rdfs:subClassOf cdo:Place ;
+    rdfs:label "Country"@en ;
+    rdfs:comment "A country or territory with its own ISO 3166 alpha-3 code."@en ;
+    owl:hasKey ( cdo:iso3Code ) .
+
+cdo:City a owl:Class ;
+    rdfs:subClassOf cdo:Place ;
+    rdfs:label "City"@en .
+
+cdo:CapitalCity a owl:Class ;
+    rdfs:label "Capital city"@en ;
+    rdfs:comment "Defined class. Any city that is the capital of some country. Members are inferred by a reasoner."@en ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf ( cdo:City [ a owl:Restriction ; owl:onProperty cdo:capitalOf ; owl:someValuesFrom cdo:Country ] )
+    ] .
+
+cdo:Region a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Region"@en ;
+    rdfs:comment "A grouping of countries. World Bank regions and the older CSV regions are kept as two concept schemes."@en .
+
+cdo:IncomeGroup a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Income group"@en .
+
+cdo:Indicator a owl:Class ;
+    rdfs:label "Indicator"@en ;
+    rdfs:comment "A measured quantity such as total population. Two indicators are never merged unless they measure the same thing."@en .
+
+cdo:Observation a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Observation"@en ;
+    rdfs:comment "One value of one indicator for one country, with its year (when known) and the source it came from."@en .
+
+cdo:DataSource a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Data source"@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cdo:Country cdo:City cdo:Region cdo:IncomeGroup cdo:Indicator cdo:Observation cdo:DataSource ) .
+
+# ---------------------------------------------------------------- object properties
+
+cdo:locatedIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "located in"@en ;
+    rdfs:domain cdo:City ;
+    rdfs:range cdo:Country .
+
+cdo:hasCapital a owl:ObjectProperty ;
+    rdfs:label "has capital"@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range cdo:City ;
+    owl:inverseOf cdo:capitalOf .
+
+cdo:capitalOf a owl:ObjectProperty ;
+    rdfs:label "capital of"@en ;
+    rdfs:subPropertyOf cdo:locatedIn .
+
+cdo:inRegion a owl:ObjectProperty ;
+    rdfs:label "in region"@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range cdo:Region .
+
+cdo:hasIncomeGroup a owl:ObjectProperty ;
+    rdfs:label "has income group"@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range cdo:IncomeGroup .
+
+cdo:refArea a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "reference area"@en ;
+    rdfs:domain cdo:Observation ;
+    rdfs:range cdo:Country .
+
+cdo:indicator a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "indicator"@en ;
+    rdfs:domain cdo:Observation ;
+    rdfs:range cdo:Indicator .
+
+cdo:fromSource a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:label "from source"@en ;
+    rdfs:range cdo:DataSource .
+
+# ---------------------------------------------------------------- datatype properties
+
+cdo:iso3Code a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "ISO 3166 alpha-3 code"@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range xsd:string .
+
+cdo:iso2Code a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "ISO 3166 alpha-2 code"@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range xsd:string .
+
+cdo:areaKm2 a owl:DatatypeProperty ;
+    rdfs:label "area in square kilometres"@en ;
+    rdfs:comment "Always stored in km2. The CSV column says square miles but holds km2 (see query 09)."@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range xsd:decimal .
+
+cdo:population a owl:DatatypeProperty ;
+    rdfs:label "city population"@en ;
+    rdfs:domain cdo:City ;
+    rdfs:range xsd:integer .
+
+cdo:adminArea a owl:DatatypeProperty ;
+    rdfs:label "first-level administrative area"@en ;
+    rdfs:domain cdo:City ;
+    rdfs:range xsd:string .
+
+cdo:reportedCapitalName a owl:DatatypeProperty ;
+    rdfs:label "reported capital name"@en ;
+    rdfs:comment "Capital city name as text in the World Bank metadata. Kept as text and checked against the city data."@en ;
+    rdfs:domain cdo:Country ;
+    rdfs:range xsd:string .
+
+cdo:value a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "value"@en ;
+    rdfs:domain cdo:Observation ;
+    rdfs:range xsd:decimal .
+
+cdo:year a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "year"@en ;
+    rdfs:domain cdo:Observation ;
+    rdfs:range xsd:gYear .
+
+geo:lat a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+geo:long a owl:DatatypeProperty ; rdfs:range xsd:decimal .
+skos:prefLabel a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
+skos:notation a owl:DatatypeProperty .
+dct:title a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- indicators (controlled list)
+
+<http://example.org/cdo/indicator/POP_TOTAL> a cdo:Indicator ;
+    skos:prefLabel "Population, total"@en ;
+    skos:notation "SP.POP.TOTL" ;
+    rdfs:comment "Number of residents. Same meaning in the CSV and World Bank sources, so one indicator is shared."@en .
+
+<http://example.org/cdo/indicator/GDP_PC_USD> a cdo:Indicator ;
+    skos:prefLabel "GDP per capita (current US$)"@en ;
+    skos:notation "NY.GDP.PCAP.CD" .
+
+<http://example.org/cdo/indicator/GDP_PC_FACTBOOK> a cdo:Indicator ;
+    skos:prefLabel "GDP per capita as given in the Factbook CSV"@en ;
+    rdfs:comment "Labelled GDP ($ per capita) with no method stated. Kept apart from the World Bank current US$ figure because the two cannot be assumed to measure the same thing."@en .
+
+<http://example.org/cdo/indicator/LITERACY> a cdo:Indicator ;
+    skos:prefLabel "Literacy rate (%)"@en .
+
+<http://example.org/cdo/indicator/INFANT_MORTALITY> a cdo:Indicator ;
+    skos:prefLabel "Infant mortality (per 1,000 births)"@en .
+
+# ---------------------------------------------------------------- data sources (provenance)
+
+<http://example.org/cdo/source/factbook-csv> a cdo:DataSource ;
+    dct:title "Countries of the World (Kaggle, fernandol), CSV, from the CIA World Factbook, undated snapshot"@en .
+
+<http://example.org/cdo/source/cities-db> a cdo:DataSource ;
+    dct:title "World Cities (Kaggle, juanmah, simplemaps basic), loaded into SQLite"@en .
+
+<http://example.org/cdo/source/worldbank-xml> a cdo:DataSource ;
+    dct:title "World Bank API v2, country list and 2024 indicators, XML"@en .
