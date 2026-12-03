@@ -1,0 +1,55 @@
+{
+  "fanout": [
+    {
+      "clients": 500,
+      "connected": 500,
+      "updates": 20,
+      "deliveries": 10000,
+      "missing": 0,
+      "p50_ms": 9.1,
+      "p95_ms": 21.0,
+      "max_ms": 26.5,
+      "mean_ms": 10.1
+    },
+    {
+      "clients": 1000,
+      "connected": 1000,
+      "updates": 20,
+      "deliveries": 20000,
+      "missing": 0,
+      "p50_ms": 19.1,
+      "p95_ms": 36.5,
+      "max_ms": 61.9,
+      "mean_ms": 20.1
+    },
+    {
+      "clients": 2000,
+      "connected": 2000,
+      "updates": 20,
+      "deliveries": 40000,
+      "missing": 0,
+      "p50_ms": 28.2,
+      "p95_ms": 84.3,
+      "max_ms": 119.8,
+      "mean_ms": 31.5
+    },
+    {
+      "clients": 4000,
+      "connected": 4000,
+      "updates": 20,
+      "deliveries": 80000,
+      "missing": 0,
+      "p50_ms": 50.7,
+      "p95_ms": 139.3,
+      "max_ms": 182.3,
+      "mean_ms": 56.1
+    }
+  ],
+  "reconnect": {
+    "clients": 400,
+    "disconnected": 100,
+    "missed_updates": 10,
+    "exact_catch_up": 100,
+    "mean_reconnect_and_sync_ms": 0.6
+  }
+}

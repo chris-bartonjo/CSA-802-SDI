@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d3b66">
+  <title>School Events</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700|Material+Icons" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/quasar@2.16.9/dist/quasar.prod.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .bar { display: flex; align-items: center; gap: 18px; padding: 0 16px; height: 52px; white-space: nowrap;
+           overflow-x: auto; }
+    .bar .brand { font-weight: 500; font-size: 18px; margin-right: auto; }
+    .bar a { color: #fff; text-decoration: none; opacity: .8; font-size: 15px; cursor: pointer; }
+    .bar a.on { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+    .bar .net { font-size: 13px; opacity: .95; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .page { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .narrow .page { padding: 10px; }
+    .ev { transition: box-shadow .3s; }
+    .flash { animation: flash 1.6s ease-out; }
+    @keyframes flash { 0% { box-shadow: 0 0 0 3px #f2a541; } 100% { box-shadow: 0 0 0 0 transparent; } }
+    .muted { color: #5f6b7a; }
+    .live-tag { color: #c62828; font-weight: 600; font-size: 12px; letter-spacing: .04em; }
+    .score { font-size: 44px; font-weight: 600; color: #0d3b66; line-height: 1.1; }
+    .narrow .score { font-size: 36px; }
+    .team { font-size: 15px; font-weight: 500; }
+    .minute { font-size: 15px; color: #c62828; font-weight: 600; }
+    .feed .row-item { padding: 8px 0; border-bottom: 1px solid #e6e9ee; }
+    .feed .min { width: 40px; color: #5f6b7a; font-weight: 600; }
+    .link { color: #1d5fa8; cursor: pointer; text-decoration: none; }
+    .note-item.unread { background: #eef4fb; }
+    .q-notification__caption { font-size: 13px; opacity: .9; }
+  </style>
+</head>
+<body>
+<div id="app" :class="{narrow: narrow}">
+  <q-layout view="hHh lpR fFf">
+    <q-header class="bg-primary text-white">
+      <nav class="bar">
+        <span class="brand" v-if="!narrow">School Events</span>
+        <a v-for="v in views" :key="v.id" :class="{on: view === v.id}" @click="go(v.id)">{{ v.label }}</a>
+        <span class="net" :title="netTitle"><span class="dot" :style="{background: netColor}"></span>{{ netLabel }}</span>
+      </nav>
+    </q-header>
+
+    <q-page-container>
+      <q-page>
+        <div class="page">
+
+          <!-- ============ Events ============ -->
+          <section v-if="view === 'events'">
+            <div class="q-mb-md muted">Signed in as <b>{{ me && me.name }}</b> ({{ me && me.role }}).
+              <a class="link" @click="pickUser = true">Switch user</a></div>
+            <div class="column q-gutter-md">
+              <q-card v-for="e in upcoming" :key="e.id" flat bordered class="ev" :class="{flash: flashing[e.id]}"
+                      :id="'ev-' + e.id">
+                <q-card-section>
+                  <div class="row items-center q-gutter-x-sm text-caption muted">
+                    <span>{{ e.category }}</span>
+                    <span v-if="e.status === 'live'" class="live-tag"><span class="dot" style="background:#c62828"></span>LIVE</span>
+                    <span v-else-if="e.status !== 'scheduled'" class="text-weight-medium text-negative">{{ cap(e.status) }}</span>
+                  </div>
+                  <div class="text-h6 q-mt-xs">{{ e.title }}</div>
+                  <div class="muted">{{ when(e) }} &middot; {{ e.venue }}</div>
+                  <div v-if="e.live && e.live.kind === 'score' && e.status !== 'scheduled'" class="q-mt-sm">
+                    <span class="text-weight-medium">{{ e.live.home }} {{ e.live.home_score }} - {{ e.live.away_score }} {{ e.live.away }}</span>
+                    <span class="minute q-ml-sm">{{ clock(e) }}</span>
+                    <a class="link q-ml-sm" @click="go('live', e.id)">Follow live</a>
+                  </div>
+                  <div v-if="e.live && e.live.kind === 'progress' && e.status === 'live'" class="q-mt-sm">
+                    Now: <b>{{ e.live.stage }}</b> <a class="link q-ml-sm" @click="go('live', e.id)">Follow live</a>
+                  </div>
+                  <div class="q-mt-sm text-body2">
+                    <template v-if="e.capacity">{{ e.going }} of {{ e.capacity }} seats taken<span v-if="e.waitlisted"> &middot; {{ e.waitlisted }} on the waitlist</span></template>
+                    <template v-else>{{ e.going }} going</template>
+                    <span v-if="e.maybe"> &middot; {{ e.maybe }} maybe</span>
+                  </div>
+                </q-card-section>
+                <q-card-actions class="q-px-md q-pb-md" v-if="me && me.role === 'student' && !closed(e)">
+                  <q-btn-toggle :model-value="mine(e.id)" @update:model-value="r => rsvp(e, r)" no-caps unelevated
+                                toggle-color="primary" color="grey-2" text-color="grey-9" size="sm"
+                                :options="[{label: full(e) && mine(e.id) !== 'going' ? 'Join waitlist' : 'Going', value: 'going'},
+                                           {label: 'Maybe', value: 'maybe'}, {label: 'Can\'t go', value: 'not_going'}]"
+                                :data-test="'rsvp-' + e.id"></q-btn-toggle>
+                  <span class="text-caption q-ml-sm" :class="stateClass(e.id)">{{ stateText(e.id) }}</span>
+                  <q-space></q-space>
+                  <a class="link text-caption" :href="'/api/events/' + e.id + '/calendar.ics'">Add to calendar</a>
+                </q-card-actions>
+              </q-card>
+            </div>
+          </section>
+
+          <!-- ============ Calendar ============ -->
+          <section v-if="view === 'calendar'">
+            <div class="row q-col-gutter-md">
+              <div class="col-12 col-sm-auto">
+                <q-date v-model="day" :events="eventDays" event-color="orange" minimal flat bordered
+                        mask="YYYY/MM/DD" :style="narrow ? 'width:100%' : ''"></q-date>
+              </div>
+              <div class="col">
+                <div class="text-subtitle1 text-weight-medium q-mb-sm">{{ dayLabel }}</div>
+                <div v-if="!dayEvents.length" class="muted">No events on this day.</div>
+                <q-list bordered separator class="bg-white rounded-borders" v-else>
+                  <q-item v-for="e in dayEvents" :key="e.id">
+                    <q-item-section>
+                      <q-item-label>{{ e.title }}</q-item-label>
+                      <q-item-label caption>{{ timeRange(e) }} &middot; {{ e.venue }} &middot; {{ cap(e.status) }}</q-item-label>
+                    </q-item-section>
+                    <q-item-section side><a class="link text-caption" :href="'/api/events/' + e.id + '/calendar.ics'">.ics</a></q-item-section>
+                  </q-item>
+                </q-list>
+                <div class="q-mt-lg text-body2">
+                  <div class="text-weight-medium q-mb-xs">Calendar integration</div>
+                  <div><a class="link" :href="feed(false)">Subscribe to all school events</a></div>
+                  <div><a class="link" :href="feed(true)">Subscribe to my events</a> (going or maybe)</div>
+                  <div class="muted q-mt-xs">The iCalendar feed works with Google Calendar, Outlook and Apple
+                    Calendar. Changes made here reach those calendars at their next refresh.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ Live ============ -->
+          <section v-if="view === 'live'">
+            <div class="row q-gutter-sm q-mb-md">
+              <q-chip v-for="e in liveCandidates" :key="e.id" clickable :outline="e.id !== liveId"
+                      :color="e.id === liveId ? 'primary' : 'grey-7'" :text-color="e.id === liveId ? 'white' : 'grey-8'"
+                      @click="go('live', e.id)">{{ e.title }}<span v-if="e.status === 'live'">&nbsp;&bull; live</span></q-chip>
+            </div>
+            <template v-if="liveEvent">
+              <q-card flat bordered :class="{flash: flashing[liveEvent.id]}">
+                <q-card-section class="text-center">
+                  <div class="muted text-caption">{{ liveEvent.title }} &middot; {{ liveEvent.venue }}</div>
+                  <template v-if="liveEvent.live.kind === 'score'">
+                    <div class="row items-center justify-center q-mt-sm no-wrap">
+                      <div class="col team text-right">{{ liveEvent.live.home }}</div>
+                      <div class="col-auto score q-px-md" id="scoreline">{{ liveEvent.live.home_score }} - {{ liveEvent.live.away_score }}</div>
+                      <div class="col team text-left">{{ liveEvent.live.away }}</div>
+                    </div>
+                    <div class="q-mt-xs">
+                      <span v-if="liveEvent.status === 'live'" class="live-tag q-mr-sm"><span class="dot" style="background:#c62828"></span>LIVE</span>
+                      <span class="minute" v-if="clock(liveEvent)">{{ clock(liveEvent) }}</span>
+                      <span class="muted q-ml-sm">{{ liveEvent.live.period }}</span>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <div class="q-mt-sm text-h6">{{ liveEvent.live.stage || 'Not started' }}</div>
+                    <div class="muted">{{ cap(liveEvent.status) }}</div>
+                  </template>
+                </q-card-section>
+
+                <q-card-section v-if="isOrganizer" class="bg-grey-1">
+                  <div class="text-caption muted q-mb-sm">Organizer controls</div>
+                  <div class="row q-gutter-sm">
+                    <q-btn v-if="liveEvent.status === 'scheduled'" no-caps unelevated color="positive" label="Start" @click="act('start')" id="btn-start"></q-btn>
+                    <template v-if="liveEvent.live.kind === 'score' && liveEvent.status === 'live'">
+                      <template v-if="isBasketball(liveEvent)">
+                        <q-btn v-for="p in [1,2,3]" :key="'h'+p" no-caps outline color="primary" :label="liveEvent.live.home + ' +' + p" @click="act('score', {team: 'home', points: p})"></q-btn>
+                        <q-btn v-for="p in [1,2,3]" :key="'a'+p" no-caps outline color="primary" :label="liveEvent.live.away + ' +' + p" @click="act('score', {team: 'away', points: p})"></q-btn>
+                      </template>
+                      <template v-else>
+                        <q-btn no-caps unelevated color="primary" :label="'Goal ' + liveEvent.live.home" @click="act('score', {team: 'home'})" id="btn-goal-home"></q-btn>
+                        <q-btn no-caps unelevated color="primary" :label="'Goal ' + liveEvent.live.away" @click="act('score', {team: 'away'})" id="btn-goal-away"></q-btn>
+                      </template>
+                      <q-btn no-caps outline label="Half time" @click="act('period', {period: 'Half time'})" id="btn-half"></q-btn>
+                      <q-btn no-caps outline label="2nd half" @click="act('period', {period: '2nd half'})" id="btn-second"></q-btn>
+                    </template>
+                    <q-btn v-if="liveEvent.status === 'live'" no-caps outline color="negative" label="Finish" @click="act('finish')" id="btn-finish"></q-btn>
+                  </div>
+                  <div class="row q-gutter-sm q-mt-sm items-center" v-if="liveEvent.status === 'live'">
+                    <q-input v-if="liveEvent.live.kind === 'progress'" dense outlined v-model="stageText" placeholder="Current stage" class="col"></q-input>
+                    <q-btn v-if="liveEvent.live.kind === 'progress'" no-caps unelevated color="primary" label="Update stage" @click="act('stage', {stage: stageText}); stageText = ''"></q-btn>
+                  </div>
+                  <div class="row q-gutter-sm q-mt-sm items-center">
+                    <q-input dense outlined v-model="commentText" placeholder="Add a commentary line" class="col" for="comment-box"
+                             @keyup.enter="postComment"></q-input>
+                    <q-btn no-caps unelevated color="primary" label="Post" @click="postComment" id="btn-post"></q-btn>
+                  </div>
+                </q-card-section>
+
+                <q-card-section class="feed">
+                  <div class="text-caption muted q-mb-xs">Live commentary</div>
+                  <div v-if="!feedItems.length" class="muted">No commentary yet.</div>
+                  <div v-for="c in feedItems" :key="c.id" class="row-item row no-wrap">
+                    <div class="min">{{ c.minute != null ? c.minute + "'" : '' }}</div>
+                    <div class="col">{{ c.text }}</div>
+                  </div>
+                </q-card-section>
+              </q-card>
+            </template>
+            <div v-else class="muted">No event with live tracking.</div>
+          </section>
+
+          <!-- ============ Alerts ============ -->
+          <section v-if="view === 'alerts'">
+            <div class="row items-center q-mb-md">
+              <div class="text-subtitle1 text-weight-medium">Notifications</div>
+              <q-space></q-space>
+              <a class="link text-body2" v-if="canAskPush && pushState !== 'granted'" @click="askPush">Turn on phone alerts</a>
+              <span class="muted text-body2" v-else-if="pushState === 'granted'">Phone alerts are on</span>
+            </div>
+            <div v-if="!notes.length" class="muted">No notifications yet. RSVP to an event to get its updates.</div>
+            <q-list bordered separator class="bg-white rounded-borders" v-else>
+              <q-item v-for="n in notes" :key="n.id" class="note-item" :class="{unread: !n.read}">
+                <q-item-section>
+                  <q-item-label class="text-weight-medium">{{ n.title }}</q-item-label>
+                  <q-item-label>{{ n.body }}</q-item-label>
+                  <q-item-label caption>{{ ago(n.at) }}</q-item-label>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </section>
+
+          <!-- ============ Manage (organizers) ============ -->
+          <section v-if="view === 'manage'">
+            <div class="row items-center q-mb-md">
+              <div class="text-subtitle1 text-weight-medium">Manage events</div>
+              <q-space></q-space>
+              <q-btn no-caps unelevated color="primary" label="New event" @click="openEditor(null)"></q-btn>
+            </div>
+            <q-list bordered separator class="bg-white rounded-borders">
+              <q-item v-for="e in sorted" :key="e.id" :class="{flash: flashing[e.id]}">
+                <q-item-section>
+                  <q-item-label>{{ e.title }}</q-item-label>
+                  <q-item-label caption>{{ when(e) }} &middot; {{ e.venue }} &middot; {{ cap(e.status) }} &middot;
+                    {{ e.going }}{{ e.capacity ? ' of ' + e.capacity : '' }} going &middot; version {{ e.version }}</q-item-label>
+                </q-item-section>
+                <q-item-section side><a class="link" @click="openEditor(e)" :id="'edit-' + e.id">Edit</a></q-item-section>
+              </q-item>
+            </q-list>
+          </section>
+        </div>
+      </q-page>
+    </q-page-container>
+  </q-layout>
+
+  <q-dialog v-model="pickUser">
+    <q-card style="min-width: 300px">
+      <q-card-section class="text-subtitle1">Switch user (demo)</q-card-section>
+      <q-list>
+        <q-item v-for="u in namedUsers" :key="u.id" clickable v-close-popup @click="setUser(u.id)">
+          <q-item-section>{{ u.name }}</q-item-section><q-item-section side>{{ u.role }}</q-item-section>
+        </q-item>
+      </q-list>
+    </q-card>
+  </q-dialog>
+
+  <q-dialog v-model="editing">
+    <q-card style="width: 520px; max-width: 95vw">
+      <q-card-section class="text-subtitle1">{{ form.id ? 'Edit event' : 'New event' }}</q-card-section>
+      <q-card-section class="q-gutter-sm">
+        <q-banner v-if="conflict" class="bg-orange-1 text-orange-10" dense>{{ conflict }}</q-banner>
+        <q-input dense outlined v-model="form.title" label="Title"></q-input>
+        <q-select v-if="!form.id" dense outlined v-model="form.category" :options="['Sports', 'Academic', 'Arts', 'Career']" label="Category"></q-select>
+        <q-input dense outlined v-model="form.venue" label="Venue" for="f-venue"></q-input>
+        <div class="row q-gutter-sm">
+          <q-input dense outlined v-model="form.starts_at" type="datetime-local" label="Starts" stack-label class="col"></q-input>
+          <q-input dense outlined v-model="form.ends_at" type="datetime-local" label="Ends" stack-label class="col"></q-input>
+        </div>
+        <q-input dense outlined v-model.number="form.capacity" type="number" label="Seats (empty for no limit)"></q-input>
+        <q-select v-if="form.id" dense outlined v-model="form.status" :options="['scheduled', 'live', 'finished', 'postponed', 'canceled']" label="Status"></q-select>
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat no-caps label="Close" v-close-popup></q-btn>
+        <q-btn unelevated no-caps color="primary" label="Save" @click="saveEvent" id="btn-save"></q-btn>
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quasar@2.16.9/dist/quasar.umd.prod.js"></script>
+<script>
+const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+const TZ = 'Africa/Nairobi';
+const fmt = (iso, opts) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...opts }).format(new Date(iso));
+const dayKey = iso => fmt(iso, { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/(\d+)\/(\d+)\/(\d+)/, '$3/$1/$2');
+const toLocalInput = iso => { const d = new Date(iso); const p = new Date(d.getTime() + 3 * 3600e3);   // EAT
+                              return p.toISOString().slice(0, 16); };
+const fromLocalInput = v => v ? v + ':00+03:00' : null;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const app = createApp({
+  setup() {
+    const $q = Quasar.useQuasar();
+    const params = new URLSearchParams(location.search);
+    const users = ref([]);
+    const userId = ref(Number(params.get('user') || store.get('user') || 3));
+    const me = computed(() => users.value.find(u => u.id === userId.value));
+    const isOrganizer = computed(() => me.value && me.value.role === 'organizer');
+    const events = reactive({});
+    const commentary = reactive({});
+    const myRsvps = reactive({});
+    const notes = ref([]);
+    const unread = ref(0);
+    const flashing = reactive({});
+    const view = ref('events');
+    const liveId = ref(null);
+    const net = ref('connecting');          // connecting | live | reconnecting | offline
+    const now = ref(Date.now());
+    const narrow = ref(window.innerWidth < 600);
+    const day = ref(dayKey(new Date().toISOString()));
+    const pickUser = ref(false), editing = ref(false), conflict = ref('');
+    const form = reactive({});
+    const commentText = ref(''), stageText = ref('');
+    const pushState = ref('Notification' in window ? Notification.permission : 'unsupported');
+    const canAskPush = 'Notification' in window;
+
+    let ws = null, lastSeq = 0, seen = new Set(), backoff = 1, manualOffline = false, wasConnected = false, pingTimer = null;
+
+    // ---------------------------------------------------------------- data
+    const api = async (method, url, body) => {
+      const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' },
+                                   body: body ? JSON.stringify(body) : undefined });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { const err = new Error((data.detail && (data.detail.message || data.detail)) || r.statusText);
+                   err.status = r.status; err.detail = data.detail; throw err; }
+      return data;
+    };
+
+    async function loadAll() {
+      const data = await api('GET', '/api/events');
+      for (const k of Object.keys(events)) delete events[k];
+      for (const e of data.events) events[e.id] = e;
+      lastSeq = data.last_seq; seen = new Set();
+      const mine = await api('GET', '/api/rsvps?user_id=' + userId.value);
+      for (const k of Object.keys(myRsvps)) delete myRsvps[k];
+      Object.assign(myRsvps, mine);
+      await loadNotes();
+      const live = Object.values(events).filter(e => e.live);
+      for (const e of live) loadFeed(e.id);
+      if (!liveId.value && live.length) liveId.value = (live.find(e => e.status === 'live') || live[0]).id;
+    }
+    async function loadFeed(id) { const d = await api('GET', '/api/events/' + id); commentary[id] = d.commentary; }
+    async function loadNotes() {
+      const d = await api('GET', '/api/notifications?user_id=' + userId.value);
+      notes.value = d.items; unread.value = d.unread;
+    }
+
+    // ---------------------------------------------------------------- real-time
+    function connect() {
+      if (manualOffline) return;
+      net.value = wasConnected ? 'reconnecting' : 'connecting';
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}/ws?user_id=${userId.value}&since=${lastSeq}`);
+      ws.onopen = () => { net.value = 'live'; backoff = 1;
+                          clearInterval(pingTimer); pingTimer = setInterval(() => ws.readyState === 1 && ws.send('ping'), 25000); };
+      ws.onmessage = m => handle(JSON.parse(m.data));
+      ws.onclose = () => {
+        clearInterval(pingTimer);
+        if (manualOffline) { net.value = 'offline'; return; }
+        net.value = 'reconnecting';
+        const wait = Math.min(backoff, 30) * 1000 * (0.5 + Math.random());   // random delay so clients do not return together
+        backoff *= 2;
+        setTimeout(connect, wait);
+      };
+    }
+
+    function handle(msg) {
+      if (msg.type === 'change') apply(msg);
+      else if (msg.type === 'sync') {
+        let n = 0;
+        for (const c of msg.changes) if (apply(c, true)) n++;
+        if (wasConnected && n) { $q.notify({ message: `Back online. ${n} missed update${n > 1 ? 's' : ''} synced.`,
+                                            color: 'positive', icon: 'sync', position: narrow.value ? 'bottom' : 'bottom-right', timeout: 3500 });
+                                 loadNotes(); }
+        wasConnected = true;
+      } else if (msg.type === 'hello') wasConnected = true;
+      else if (msg.type === 'resync') loadAll();
+      else if (msg.type === 'notification') alertUser(msg);
+      else if (msg.type === 'my_rsvp') myRsvps[msg.event_id] = { response: msg.response, state: msg.state };
+    }
+
+    function apply(c, quiet) {
+      if (seen.has(c.seq)) return false;
+      seen.add(c.seq);
+      lastSeq = Math.max(lastSeq, c.seq);
+      const e = c.event;
+      if (e) {
+        const old = events[e.id];
+        if (!old || e.rev >= old.rev) { events[e.id] = e; flash(e.id); }
+      }
+      if (c.commentary) {
+        const list = commentary[c.commentary.event_id] || (commentary[c.commentary.event_id] = []);
+        if (!list.some(x => x.id === c.commentary.id)) { list.unshift(c.commentary); list.sort((a, b) => b.id - a.id); }
+      }
+      return true;
+    }
+
+    function flash(id) { flashing[id] = false; requestAnimationFrame(() => { flashing[id] = true;
+                         setTimeout(() => { flashing[id] = false; }, 1600); }); }
+
+    function alertUser(n) {
+      notes.value.unshift({ ...n, read: view.value === 'alerts' ? 1 : 0 });
+      if (view.value === 'alerts') markRead(); else unread.value++;
+      $q.notify({ message: n.title, caption: n.body, icon: 'notifications', color: 'primary',
+                  position: narrow.value ? 'bottom' : 'bottom-right', timeout: 4500 });
+      if (document.hidden && pushState.value === 'granted' && navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then(r => r.showNotification(n.title, { body: n.body, tag: 'event-' + n.event_id,
+                                                                             icon: 'icon.svg' })).catch(() => {});
+      }
+    }
+    async function markRead() { unread.value = 0; await api('POST', '/api/notifications/read', { user_id: userId.value }); }
+    async function askPush() { pushState.value = await Notification.requestPermission(); }
+
+    // ---------------------------------------------------------------- actions
+    async function rsvp(e, response) {
+      try { const r = await api('POST', `/api/events/${e.id}/rsvp`, { user_id: userId.value, response });
+            myRsvps[e.id] = { response: r.response, state: r.state }; }
+      catch (err) { $q.notify({ message: err.message, color: 'negative' }); }
+    }
+    async function act(action, extra = {}) {
+      try { await api('POST', `/api/events/${liveId.value}/live`, { user_id: userId.value, action, ...extra }); }
+      catch (err) { $q.notify({ message: err.message, color: 'negative' }); }
+    }
+    function postComment() { if (commentText.value.trim()) { act('comment', { text: commentText.value.trim() }); commentText.value = ''; } }
+
+    function openEditor(e) {
+      conflict.value = '';
+      Object.keys(form).forEach(k => delete form[k]);
+      if (e) Object.assign(form, { id: e.id, version: e.version, title: e.title, venue: e.venue, capacity: e.capacity,
+                                   status: e.status, starts_at: toLocalInput(e.starts_at), ends_at: toLocalInput(e.ends_at) });
+      else Object.assign(form, { title: '', category: 'Sports', venue: '', capacity: null,
+                                 starts_at: toLocalInput(new Date(Date.now() + 86400e3).toISOString()),
+                                 ends_at: toLocalInput(new Date(Date.now() + 86400e3 + 7200e3).toISOString()) });
+      editing.value = true;
+    }
+    async function saveEvent() {
+      const body = { user_id: userId.value, title: form.title, venue: form.venue, capacity: form.capacity || null,
+                     starts_at: fromLocalInput(form.starts_at), ends_at: fromLocalInput(form.ends_at) };
+      try {
+        if (form.id) await api('PATCH', '/api/events/' + form.id, { ...body, version: form.version, status: form.status });
+        else await api('POST', '/api/events', { ...body, category: form.category });
+        editing.value = false;
+        $q.notify({ message: 'Saved. Every open screen has the change.', color: 'positive', position: 'bottom-right', timeout: 2500 });
+      } catch (err) {
+        if (err.status === 409) {
+          const e = err.detail.event; events[e.id] = e; form.version = e.version;
+          conflict.value = err.message + ` Current venue ${e.venue}, status ${e.status}.`;
+        } else $q.notify({ message: err.message, color: 'negative' });
+      }
+    }
+
+    // ---------------------------------------------------------------- view helpers
+    const views = computed(() => [{ id: 'events', label: 'Events' }, { id: 'calendar', label: 'Calendar' },
+      { id: 'live', label: 'Live' }, { id: 'alerts', label: unread.value ? `Alerts (${unread.value})` : 'Alerts' },
+      ...(isOrganizer.value ? [{ id: 'manage', label: 'Manage' }] : [])]);
+    function go(v, id) { view.value = v; if (id) liveId.value = id; if (v === 'alerts') markRead();
+                         window.scrollTo({ top: 0 }); }
+    const sorted = computed(() => Object.values(events).sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
+    const upcoming = computed(() => sorted.value.filter(e => e.status !== 'finished' || Date.now() - new Date(e.ends_at) < 864e5));
+    const liveCandidates = computed(() => sorted.value.filter(e => e.live && e.status !== 'canceled'));
+    const liveEvent = computed(() => events[liveId.value] && events[liveId.value].live ? events[liveId.value] : null);
+    const feedItems = computed(() => commentary[liveId.value] || []);
+    const eventDays = computed(() => [...new Set(Object.values(events).map(e => dayKey(e.starts_at)))]);
+    const dayEvents = computed(() => sorted.value.filter(e => dayKey(e.starts_at) === day.value));
+    const dayLabel = computed(() => day.value ? fmt(day.value.replace(/\//g, '-') + 'T12:00:00+03:00', { weekday: 'long', day: 'numeric', month: 'long' }) : '');
+    const namedUsers = computed(() => users.value.filter(u => !u.name.startsWith('Student ')));
+    const mine = id => myRsvps[id] ? myRsvps[id].response : null;
+    const full = e => e.capacity && e.going >= e.capacity;
+    const closed = e => ['canceled', 'finished'].includes(e.status);
+    const stateText = id => { const r = myRsvps[id]; if (!r) return '';
+      return r.state === 'confirmed' ? 'Your seat is confirmed' : r.state === 'waitlisted' ? 'You are on the waitlist' : ''; };
+    const stateClass = id => (myRsvps[id] && myRsvps[id].state === 'waitlisted') ? 'text-orange-9' : 'text-positive';
+    const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const when = e => `${fmt(e.starts_at, { weekday: 'short', day: 'numeric', month: 'short' })}, ${timeRange(e)}`;
+    const timeRange = e => `${fmt(e.starts_at, { hour: 'numeric', minute: '2-digit' })} to ${fmt(e.ends_at, { hour: 'numeric', minute: '2-digit' })}`;
+    const isBasketball = e => /basketball/i.test(e.title);
+    function clock(e) {
+      const l = e.live; if (!l || l.kind !== 'score') return '';
+      if (!l.clock_from) return l.period === 'Half time' ? 'HT' : l.period === 'Full time' ? 'FT' : '';
+      return (l.base_minute + Math.floor((now.value - new Date(l.clock_from)) / 60000) + 1) + "'";
+    }
+    function ago(iso) { const s = Math.max(0, Math.round((now.value - new Date(iso)) / 1000));
+      return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : fmt(iso, { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
+    const feed = mineOnly => `webcal://${location.host}/calendar.ics${mineOnly ? '?user_id=' + userId.value : ''}`;
+    const netLabel = computed(() => ({ live: 'Live', connecting: 'Connecting', reconnecting: 'Reconnecting', offline: 'Offline' })[net.value]);
+    const netColor = computed(() => ({ live: '#5cd65c', connecting: '#f2c94c', reconnecting: '#f2c94c', offline: '#ff6b6b' })[net.value]);
+    const netTitle = computed(() => net.value === 'live' ? 'Connected over WebSocket' : 'Changes made elsewhere will sync on reconnect');
+
+    function setUser(id) { userId.value = id; store.set('user', String(id)); const u = new URL(location); u.searchParams.set('user', id);
+                           history.replaceState(null, '', u); if (ws) { manualOffline = true; ws.close(); }
+                           manualOffline = false; wasConnected = false; loadAll().then(connect); }
+
+    // demo hooks used by the recording script
+    window.demo = {
+      offline() { manualOffline = true; if (ws) ws.close(); net.value = 'offline'; },
+      online() { manualOffline = false; connect(); },
+      go, openEditor: id => openEditor(events[id]), form, saveEvent,
+    };
+
+    onMounted(async () => {
+      users.value = await api('GET', '/api/users');
+      await loadAll();
+      connect();
+      setInterval(() => { now.value = Date.now(); }, 1000);
+      window.addEventListener('resize', () => { narrow.value = window.innerWidth < 600; });
+      window.addEventListener('online', () => { if (!manualOffline && ws && ws.readyState > 1) connect(); });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+
+    return { me, isOrganizer, events, notes, unread, flashing, view, views, go, liveId, net, netLabel, netColor, netTitle,
+             narrow, day, eventDays, dayEvents, dayLabel, pickUser, namedUsers, setUser, editing, conflict, form,
+             openEditor, saveEvent, sorted, upcoming, liveCandidates, liveEvent, feedItems, commentText, stageText,
+             postComment, act, rsvp, mine, full, closed, stateText, stateClass, cap, when, timeRange, clock, ago, feed,
+             isBasketball, pushState, canAskPush, askPush };
+  },
+});
+app.use(Quasar, { config: { brand: { primary: '#0d3b66' } } });
+app.mount('#app');
+</script>
+</body>
+</html>

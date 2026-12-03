@@ -8,5 +8,6 @@ Practical work for CSA 802 organised by module.
 | 4 | Integration Technologies | [Mini-project: RESTful API for multi-system integration](module-4/mini-project/) |
 | 6 | Machine Learning for Data Integration | [Assignment: e-commerce data integration and sales prediction model with a CSV upload web service](module-6/ecommerce-sales/) |
 | 7 | Semantic Integration | [Mini-project: semantic data integration framework for CSV, relational and XML sources with an OWL ontology, RML/R2RML mappings, reasoning, SHACL and SPARQL](module-7/semantic-integration-framework/) |
+| 8 | Real-Time Integration | [Mini-project: real-time school event management system with WebSockets, Vue 3 and Quasar (live event status, RSVP with waitlist, notifications, iCalendar feed, offline catch-up, load test)](module-8/school-event-system/) |
 
 Each project folder has its own README with instructions for running it.
