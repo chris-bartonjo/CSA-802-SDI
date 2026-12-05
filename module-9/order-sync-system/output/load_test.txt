@@ -1,0 +1,4 @@
+Run                      Orders  Placed in  All synced  Retries  Dead  p50      p95      Max       Each once
+Steady, no faults           300     29.9 s      30.7 s        0     0     11 ms    18 ms    106 ms  yes
+Burst, no faults            500      3.1 s      13.1 s        0     0   2527 ms  6211 ms   6831 ms  yes
+Steady, email fails 30%     300     29.9 s      34.3 s      104     2     19 ms  1038 ms  29755 ms  yes

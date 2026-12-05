@@ -1,0 +1,9 @@
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+httpx==0.29.0
+boto3==1.44.18
+moto[server]==5.2.6
+stripe==17.1.0
+PyJWT==2.15.1
+pytest==9.2.0

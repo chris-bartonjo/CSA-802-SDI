@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integration Monitor</title>
+  <link href="/static/vendor/fonts.css" rel="stylesheet">
+  <link href="/static/vendor/quasar.prod.css" rel="stylesheet">
+  <style>
+    body { background: #f2f4f7; }
+    .bar { display: flex; align-items: center; gap: 18px; padding: 0 16px; height: 52px; white-space: nowrap;
+           background: #22313f; color: #fff; }
+    .bar .brand { font-weight: 500; font-size: 18px; margin-right: auto; }
+    .bar a { color: #fff; text-decoration: none; opacity: .8; font-size: 15px; cursor: pointer; }
+    .bar a.on { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+    .bar .live { font-size: 13px; opacity: .9; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .page { padding: 12px 14px; }
+    .tile .n { font-size: 26px; font-weight: 500; line-height: 1.15; }
+    .tile .l { color: #5f6b7a; font-size: 13px; }
+    .muted { color: #5f6b7a; }
+    .card-title { font-weight: 500; margin-bottom: 6px; }
+    .qrow, .orow { display: flex; align-items: center; padding: 5px 0; border-bottom: 1px solid #edf0f3; font-size: 13.5px; }
+    .qrow:last-child, .orow:last-child { border-bottom: 0; }
+    .num { width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+    .log { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+    .log div { padding: 3px 0; border-bottom: 1px solid #f0f2f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lv-warn { color: #a15c00; } .lv-error { color: #b3261e; }
+    .src { display: inline-block; width: 74px; color: #5f6b7a; }
+    .s-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+    .st-done { background: #2e7d32; } .st-pending { background: #b0b8c1; } .st-retry { background: #ef8f00; }
+    .st-dead { background: #c62828; }
+    .flash { animation: flash 1.4s ease-out; }
+    @keyframes flash { 0% { background: #fff4d6; } 100% { background: transparent; } }
+    .mail { border-bottom: 1px solid #edf0f3; padding: 8px 0; }
+    .mail pre { white-space: pre-wrap; font-family: inherit; margin: 4px 0 0; color: #33414f; font-size: 13px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <span class="brand">Integration Monitor</span>
+    <a v-for="v in ['Overview', 'Ledger', 'Inbox']" :key="v" :class="{on: view === v}" @click="go(v)">{{ v }}</a>
+    <span class="live" v-if="token"><span class="dot" :style="{background: live ? '#5bd17a' : '#e0a030'}"></span>{{ live ? 'Live' : 'Connecting' }}</span>
+  </div>
+
+  <div class="page" v-if="!token">
+    <q-card flat bordered style="max-width: 420px; margin: 40px auto">
+      <q-card-section>
+        <div class="text-subtitle1">Sign in</div>
+        <div class="muted q-mb-sm">The dashboard gets an OAuth 2.0 access token (client credentials) from the shop.</div>
+        <q-input for="f-client" dense outlined v-model="clientId" label="Client id"></q-input>
+        <q-input for="f-secret" dense outlined v-model="secret" type="password" label="Client secret" class="q-mt-sm"></q-input>
+        <div v-if="error" class="text-negative q-mt-sm">{{ error }}</div>
+        <q-btn id="btn-signin" unelevated color="blue-grey-9" label="Sign in" class="full-width q-mt-md" @click="signIn"></q-btn>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <div class="page" v-if="token && view === 'Overview' && o">
+    <q-banner v-if="alert" dense class="bg-red-1 text-red-10 q-mb-sm" rounded>
+      <template v-slot:avatar><q-icon name="notifications_active" color="negative"></q-icon></template>
+      {{ alert }} The operations team was emailed through SNS.
+      <template v-slot:action><q-btn flat dense label="Dismiss" @click="alert = ''"></q-btn></template>
+    </q-banner>
+    <div class="row q-col-gutter-sm">
+      <div class="col-2" v-for="t in tiles" :key="t.l">
+        <q-card flat bordered class="tile" :class="{flash: t.flash}"><q-card-section class="q-py-sm">
+          <div class="n" :style="{color: t.color || 'inherit'}">{{ t.n }}</div><div class="l">{{ t.l }}</div>
+        </q-card-section></q-card>
+      </div>
+    </div>
+    <div class="row q-col-gutter-sm q-mt-xs">
+      <div class="col-7">
+        <q-card flat bordered><q-card-section class="q-py-sm">
+          <div class="card-title">SQS queues</div>
+          <div class="qrow muted"><div class="col">Queue</div><div class="num">Waiting</div><div class="num">In flight</div><div class="num">Dead letters</div></div>
+          <div class="qrow" v-for="(q, c) in o.queues" :key="c">
+            <div class="col">shop-{{ c }}</div><div class="num">{{ q.waiting }}</div><div class="num">{{ q.in_flight }}</div>
+            <div class="num" :class="{'text-negative text-weight-bold': q.dead}">{{ q.dead }}</div>
+          </div>
+          <div class="muted text-caption q-mt-xs">Outbox waiting to publish {{ o.outbox_waiting }}. Latency is from the payment webhook to each sync finishing (p50 {{ o.latency.p50 ?? '-' }} ms, {{ o.latency.n }} syncs).</div>
+        </q-card-section></q-card>
+      </div>
+      <div class="col-5">
+        <q-card flat bordered style="height: 100%"><q-card-section class="q-py-sm">
+          <div class="card-title">Fault testing and recovery</div>
+          <q-toggle id="t-email" v-model="emailDown" color="negative" label="Email service outage (simulated)" @update:model-value="setFault"></q-toggle>
+          <div class="q-mt-sm">
+            <q-btn id="btn-replay" unelevated dense color="blue-grey-8" icon="replay" label="Replay dead letters"
+                   :disable="!deadTotal" @click="replay" class="q-px-sm"></q-btn>
+          </div>
+          <div class="muted text-caption q-mt-sm">Failed messages are retried after 1, 2 and 4 seconds. After 4 attempts they wait in the dead-letter queue.</div>
+        </q-card-section></q-card>
+      </div>
+    </div>
+    <div class="row q-col-gutter-sm q-mt-xs">
+      <div class="col-5">
+        <q-card flat bordered><q-card-section class="q-py-sm">
+          <div class="card-title">Recent orders <span class="muted text-caption">(email, ledger, analytics)</span></div>
+          <div class="orow" v-for="r in o.recent" :key="r.id">
+            <div style="width: 104px">{{ r.id }}</div><div class="col ellipsis">{{ r.name }}</div>
+            <div style="width: 70px" :class="{'text-negative': r.status === 'failed'}">{{ r.status }}</div>
+            <span v-for="c in ['email', 'ledger', 'analytics']" :key="c" class="s-dot" :class="'st-' + (r.sync[c] || 'none')"></span>
+          </div>
+          <div v-if="!o.recent.length" class="muted">No orders yet.</div>
+        </q-card-section></q-card>
+        <q-card flat bordered class="q-mt-sm"><q-card-section class="q-py-sm">
+          <div class="card-title">Payment webhook deliveries</div>
+          <div class="orow" v-for="a in o.gateway" :key="a.event + a.endpoint + a.attempt">
+            <div class="col ellipsis">{{ a.type.replace('payment_intent.', '') }}</div>
+            <div style="width: 70px">try {{ a.attempt }}</div>
+            <div style="width: 90px" :class="a.ok ? 'text-positive' : 'text-negative'">{{ a.result }}</div>
+            <div class="num">{{ a.ms }} ms</div>
+          </div>
+          <div v-if="!o.gateway.length" class="muted">None yet.</div>
+        </q-card-section></q-card>
+      </div>
+      <div class="col-7">
+        <q-card flat bordered><q-card-section class="q-py-sm">
+          <div class="card-title">Live log</div>
+          <div class="log">
+            <div v-for="l in o.log" :key="l.id" :class="'lv-' + l.level">
+              {{ time(l.ts) }} <span class="src">{{ l.source }}</span>{{ l.order_id ? l.order_id + ' ' : '' }}{{ l.message }}
+            </div>
+          </div>
+        </q-card-section></q-card>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" v-if="token && view === 'Ledger'">
+    <q-card flat bordered><q-card-section>
+      <div class="card-title">Finance ledger <span class="muted text-caption">DynamoDB table shop-ledger, {{ ledger.length }} rows</span></div>
+      <q-table flat dense :rows="ledger" :columns="cols" row-key="order_id" :pagination="{rowsPerPage: 14}"></q-table>
+    </q-card-section></q-card>
+  </div>
+
+  <div class="page" v-if="token && view === 'Inbox'">
+    <q-card flat bordered><q-card-section>
+      <div class="card-title">Emails sent through Amazon SES <span class="muted text-caption">(newest first, with the SES message id)</span></div>
+      <div class="mail" v-for="m in inbox" :key="m.id">
+        <div><b>{{ m.subject }}</b> <span class="muted">to {{ m.to }} · SES id {{ m.ses_id.slice(0, 18) }}</span></div><pre>{{ m.body }}</pre>
+      </div>
+      <div v-if="!inbox.length" class="muted">No emails yet.</div>
+    </q-card-section></q-card>
+  </div>
+</div>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/vendor/quasar.umd.prod.js"></script>
+<script>
+const app = Vue.createApp({
+  data: () => ({ clientId: 'ops-dashboard', secret: '', token: '', expires: 0, error: '', view: 'Overview', o: null,
+                 live: false, alert: '', emailDown: false, ledger: [], inbox: [], prev: {}, flashKeys: {}, timer: null,
+                 cols: [{ name: 'order_id', label: 'Order', field: 'order_id', align: 'left' },
+                        { name: 'customer', label: 'Customer', field: 'customer', align: 'left' },
+                        { name: 'items', label: 'Items', field: 'items', align: 'left' },
+                        { name: 'total_kes', label: 'Total (KES)', field: r => Number(r.total_kes).toLocaleString('en-US') },
+                        { name: 'paid_at', label: 'Paid (UTC)', field: r => r.paid_at.replace('T', ' ').slice(0, 19), align: 'left' },
+                        { name: 'payment_id', label: 'Payment', field: 'payment_id', align: 'left' }] }),
+  computed: {
+    deadTotal() { return this.o ? Object.values(this.o.queues).reduce((s, q) => s + q.dead, 0) : 0; },
+    tiles() {
+      const o = this.o, s = o.sync, f = this.flashKeys;
+      return [{ l: 'Orders paid', n: o.orders.paid || 0, flash: f.paid },
+              { l: 'Events published', n: o.published, flash: f.published },
+              { l: 'Syncs done', n: s.done || 0, flash: f.done },
+              { l: 'Retries', n: o.retries, color: o.retries ? '#a15c00' : null, flash: f.retries },
+              { l: 'Dead letters', n: this.deadTotal, color: this.deadTotal ? '#b3261e' : null, flash: f.dead },
+              { l: 'Sync latency p95', n: o.latency.p95 == null ? '-' : o.latency.p95 + ' ms' }];
+    }
+  },
+  methods: {
+    time: ts => new Date(ts * 1000).toLocaleTimeString('en-GB'),
+    async signIn() {
+      this.error = '';
+      const r = await fetch('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials',
+        client_id: this.clientId, client_secret: this.secret }) });
+      const j = await r.json();
+      if (!r.ok) { this.error = 'Sign-in refused (' + j.error + ')'; return; }
+      this.token = j.access_token; this.expires = Date.now() + j.expires_in * 1000; this.secretKept = this.secret;
+      this.secret = '';
+      await this.refresh(); this.stream();
+      this.timer = setInterval(() => this.refresh(), 1500);
+    },
+    async api(path, opts = {}) {
+      if (Date.now() > this.expires - 60000) {      // renew the token shortly before it expires
+        this.secret = this.secretKept; const t = this.token; await this.signInQuiet(); if (!this.token) this.token = t;
+      }
+      const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + this.token,
+                                                        'Content-Type': 'application/json' } });
+      return r.json();
+    },
+    async signInQuiet() {
+      const r = await fetch('/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials',
+        client_id: this.clientId, client_secret: this.secretKept }) });
+      if (r.ok) { const j = await r.json(); this.token = j.access_token; this.expires = Date.now() + j.expires_in * 1000; }
+      this.secret = '';
+    },
+    async refresh() {
+      if (this.view === 'Overview') {
+        const o = await this.api('/api/v1/ops/overview');
+        const now = { paid: o.orders.paid || 0, published: o.published, done: o.sync.done || 0, retries: o.retries,
+                      dead: Object.values(o.queues).reduce((s, q) => s + q.dead, 0) };
+        for (const k in now) if (this.prev[k] !== undefined && now[k] !== this.prev[k]) this.flashTile(k);
+        this.prev = now; this.o = o; this.emailDown = o.faults.email_down;
+      } else if (this.view === 'Ledger') this.ledger = await this.api('/api/v1/ledger');
+      else this.inbox = await this.api('/api/v1/ops/inbox');
+    },
+    flashTile(k) { this.flashKeys[k] = false; this.$nextTick(() => { this.flashKeys[k] = true; setTimeout(() => this.flashKeys[k] = false, 1400); }); },
+    go(v) { this.view = v; if (this.token) this.refresh(); },
+    async setFault(v) { await this.api('/api/v1/ops/faults', { method: 'POST', body: JSON.stringify({ email_down: v }) }); this.refresh(); },
+    async replay() { await this.api('/api/v1/ops/replay', { method: 'POST' }); this.alert = ''; this.refresh(); },
+    async stream() {
+      // server-sent events read with fetch so the token can go in the Authorization header
+      let pending = null;
+      while (true) {
+        try {
+          const r = await fetch('/api/v1/ops/stream', { headers: { Authorization: 'Bearer ' + this.token } });
+          if (!r.ok) throw new Error(r.status);
+          this.live = true;
+          const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+          while (true) {
+            const { value, done } = await reader.read(); if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf('\n\n')) >= 0) {
+              const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+              const ev = (chunk.match(/^event: (.*)$/m) || [])[1], data = (chunk.match(/^data: (.*)$/m) || [])[1];
+              if (!ev) continue;
+              if (ev === 'alert') this.alert = JSON.parse(data).message;
+              clearTimeout(pending); pending = setTimeout(() => this.refresh(), 120);
+            }
+          }
+        } catch (e) { /* reconnect below */ }
+        this.live = false; await new Promise(r => setTimeout(r, 1000));
+      }
+    }
+  },
+  mounted() { window.demo = { vm: this, go: v => this.go(v) }; }
+});
+app.use(Quasar); app.mount('#app');
+</script>
+</body>
+</html>

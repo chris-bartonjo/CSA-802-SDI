@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Order sync demo</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #dfe4ea; font-family: Roboto, Arial, sans-serif; overflow: hidden; }
+    .label { position: absolute; top: 14px; font-size: 17px; color: #33414f; font-weight: 500; }
+    iframe { position: absolute; border: 0; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.18); border-radius: 6px; }
+    /* both panes are scaled up a little so the text is readable in a 1080p video */
+    #shop { left: 24px; top: 46px; width: 609px; height: 783px; transform: scale(1.15); transform-origin: 0 0; }
+    #ops { left: 748px; top: 46px; width: 957px; height: 750px; transform: scale(1.2); transform-origin: 0 0; }
+    .caption { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; box-sizing: border-box;
+               background: #1f5f8b; color: #fff; font-size: 25px; line-height: 1.35; padding: 18px 40px;
+               display: flex; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="label" style="left: 28px">Customer (online shop)</div>
+  <div class="label" style="left: 752px">Operations team (integration monitor)</div>
+  <iframe id="shop" src="/"></iframe>
+  <iframe id="ops" src="/dashboard"></iframe>
+  <div class="caption" id="caption">Real-time order sync with cloud integration</div>
+  <script>
+    window.setCaption = t => { document.getElementById('caption').textContent = t; };
+  </script>
+</body>
+</html>

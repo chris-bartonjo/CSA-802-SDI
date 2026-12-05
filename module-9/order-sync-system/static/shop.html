@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Shop</title>
+  <link href="/static/vendor/fonts.css" rel="stylesheet">
+  <link href="/static/vendor/quasar.prod.css" rel="stylesheet">
+  <style>
+    body { background: #f5f6f8; }
+    .bar { display: flex; align-items: center; gap: 18px; padding: 0 16px; height: 52px; white-space: nowrap;
+           background: #1f5f8b; color: #fff; }
+    .bar .brand { font-weight: 500; font-size: 18px; margin-right: auto; }
+    .bar a { color: #fff; text-decoration: none; opacity: .8; font-size: 15px; cursor: pointer; }
+    .bar a.on { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+    .page { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .muted { color: #5f6b7a; }
+    .price { font-weight: 600; color: #1f5f8b; }
+    .prod { height: 100%; }
+    .step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e6e9ee; align-items: flex-start; }
+    .step:last-child { border-bottom: 0; }
+    .step .t { font-weight: 500; }
+    .flash { animation: flash 1.4s ease-out; }
+    @keyframes flash { 0% { background: #fff4d6; } 100% { background: transparent; } }
+    iframe.pay { width: 100%; height: 390px; border: 1px solid #dcdfe6; border-radius: 6px; background: #f6f4fb; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <span class="brand">Demo Shop</span>
+    <a :class="{on: view === 'shop'}" @click="view = 'shop'">Shop</a>
+    <a :class="{on: view !== 'shop'}" v-if="order" @click="view = order.status === 'pending' ? 'pay' : 'order'">My order</a>
+  </div>
+
+  <div class="page" v-if="view === 'shop'">
+    <div class="row q-col-gutter-sm">
+      <div class="col-6 col-sm-4" v-for="p in products" :key="p.id">
+        <q-card flat bordered class="prod">
+          <q-card-section class="q-pb-xs">
+            <q-icon :name="icons[p.id - 1]" size="28px" color="blue-grey-6"></q-icon>
+            <div class="q-mt-xs">{{ p.name }}</div>
+            <div class="price">KES {{ fmt(p.price) }}</div>
+            <div class="muted text-caption">{{ p.stock }} in stock</div>
+          </q-card-section>
+          <q-card-actions>
+            <q-btn flat dense color="primary" :id="'add-' + p.id" icon="add_shopping_cart" label="Add"
+                   @click="add(p)"></q-btn>
+            <q-space></q-space>
+            <span v-if="cart[p.id]" class="text-weight-medium q-mr-sm">x {{ cart[p.id] }}</span>
+          </q-card-actions>
+        </q-card>
+      </div>
+    </div>
+    <q-card flat bordered class="q-mt-md">
+      <q-card-section>
+        <div class="text-subtitle1">Cart</div>
+        <div v-if="!lines.length" class="muted">The cart is empty.</div>
+        <div v-for="l in lines" :key="l.id" class="row">
+          <div class="col">{{ l.qty }} x {{ l.name }}</div><div>KES {{ fmt(l.qty * l.price) }}</div>
+        </div>
+        <div class="row text-weight-medium q-mt-xs" v-if="lines.length">
+          <div class="col">Total</div><div>KES {{ fmt(total) }}</div>
+        </div>
+        <div class="row q-col-gutter-sm q-mt-sm">
+          <div class="col-12 col-sm-6"><q-input for="f-name" dense outlined v-model="name" label="Name"></q-input></div>
+          <div class="col-12 col-sm-6"><q-input for="f-email" dense outlined v-model="email" label="Email"></q-input></div>
+        </div>
+        <div v-if="error" class="text-negative q-mt-sm">{{ error }}</div>
+        <q-btn id="btn-checkout" unelevated color="primary" class="q-mt-md full-width" label="Checkout"
+               :disable="!lines.length" :loading="busy" @click="checkout"></q-btn>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <div class="page" v-if="view === 'pay' && order">
+    <div class="text-subtitle1">Order {{ order.id }}</div>
+    <div class="muted q-mb-sm">Pay on the payment provider's secure page below. Card details never reach the shop.</div>
+    <iframe class="pay" :src="checkoutUrl"></iframe>
+  </div>
+
+  <div class="page" v-if="view === 'order' && order">
+    <q-card flat bordered>
+      <q-card-section>
+        <div class="row items-center">
+          <div class="text-subtitle1">Order {{ order.id }}</div><q-space></q-space>
+          <div class="text-weight-medium" :class="order.status === 'paid' ? 'text-positive' :
+               order.status === 'failed' ? 'text-negative' : 'muted'">{{ statusText }}</div>
+        </div>
+        <div class="muted">{{ order.items.map(i => i.qty + ' x ' + i.name).join(', ') }} · KES {{ fmt(order.total) }}</div>
+      </q-card-section>
+      <q-separator></q-separator>
+      <q-card-section>
+        <div class="step" v-for="s in steps" :key="s.key" :class="{flash: flashed[s.key]}">
+          <q-icon :name="s.icon" :color="s.color" size="22px"></q-icon>
+          <div class="col">
+            <div class="t">{{ s.title }}</div>
+            <div class="muted text-caption">{{ s.note }}</div>
+          </div>
+          <div class="text-caption muted" v-if="s.ms != null">{{ s.ms }} ms</div>
+        </div>
+      </q-card-section>
+    </q-card>
+    <div class="muted text-caption q-mt-sm">This page updates live. Nothing needs to be refreshed.</div>
+  </div>
+</div>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/vendor/quasar.umd.prod.js"></script>
+<script>
+const NAMES = { email: 'Confirmation email', ledger: 'Finance ledger', analytics: 'Sales analytics' };
+const app = Vue.createApp({
+  data: () => ({ products: [], cart: {}, name: '', email: '', view: 'shop', order: null, token: '',
+                 checkoutUrl: '', busy: false, error: '', flashed: {}, stream: null,
+                 icons: ['beach_access', 'coffee', 'light', 'shopping_basket', 'menu_book', 'speaker'] }),
+  computed: {
+    lines() { return this.products.filter(p => this.cart[p.id]).map(p => ({ ...p, qty: this.cart[p.id] })); },
+    total() { return this.lines.reduce((s, l) => s + l.qty * l.price, 0); },
+    statusText() { return { pending: 'Awaiting payment', paid: 'Paid', failed: 'Payment declined' }[this.order.status]; },
+    steps() {
+      const o = this.order, paid = o.status === 'paid';
+      const out = [
+        { key: 'placed', title: 'Order placed', note: 'Payment opened with the provider.', icon: 'check_circle', color: 'positive' },
+        { key: 'paid', title: 'Payment confirmed', icon: paid ? 'check_circle' : o.status === 'failed' ? 'cancel' : 'schedule',
+          color: paid ? 'positive' : o.status === 'failed' ? 'negative' : 'grey-6',
+          note: paid ? 'Signed webhook received from the payment provider.' :
+                o.status === 'failed' ? 'The card was declined. Nothing was sent onward.' : 'Waiting for the provider.' }];
+      for (const c of ['email', 'ledger', 'analytics']) {
+        const s = (o.sync || {})[c];
+        if (!paid) continue;
+        const st = s ? s.status : 'pending';
+        out.push({ key: c, title: NAMES[c], ms: st === 'done' && s.latency_ms != null ? Math.round(s.latency_ms) : null,
+          icon: { done: 'check_circle', retry: 'autorenew', dead: 'error', pending: 'schedule' }[st],
+          color: { done: 'positive', retry: 'orange-8', dead: 'negative', pending: 'grey-6' }[st],
+          note: st === 'done' ? s.detail[0].toUpperCase() + s.detail.slice(1) + '.' : st === 'retry' ? 'Attempt ' + s.attempts + ' failed. Retrying automatically.' :
+                st === 'dead' ? 'Held for the operations team. It will be sent once the service is back.' : 'Queued.' });
+      }
+      return out;
+    }
+  },
+  methods: {
+    fmt: n => n.toLocaleString('en-US'),
+    async load() { this.products = await (await fetch('/api/products')).json(); },
+    add(p) { if ((this.cart[p.id] || 0) < p.stock) this.cart[p.id] = (this.cart[p.id] || 0) + 1; },
+    async checkout() {
+      this.busy = true; this.error = '';
+      const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: this.name, email: this.email,
+                               items: this.lines.map(l => ({ product_id: l.id, qty: l.qty })) }) });
+      const j = await r.json(); this.busy = false;
+      if (!r.ok) { this.error = j.detail; return; }
+      this.token = j.view_token; this.checkoutUrl = j.checkout_url;
+      await this.refresh(j.order_id); this.listen(j.order_id);
+      this.cart = {}; this.view = 'pay';
+    },
+    async refresh(id) {
+      const old = this.order ? JSON.stringify(this.order.sync) + this.order.status : '';
+      const o = await (await fetch(`/api/orders/${id}?t=${this.token}`)).json();
+      if (this.order && this.order.id === o.id) {
+        if (o.status !== this.order.status) this.flash('paid');
+        for (const c in o.sync) if (!this.order.sync[c] || this.order.sync[c].status !== o.sync[c].status) this.flash(c);
+      }
+      this.order = o;
+      if (o.status !== 'pending' && this.view === 'pay') this.view = 'order';
+    },
+    flash(k) { this.flashed[k] = false; this.$nextTick(() => { this.flashed[k] = true; setTimeout(() => this.flashed[k] = false, 1400); }); },
+    listen(id) {
+      if (this.stream) this.stream.close();
+      this.stream = new EventSource(`/api/orders/${id}/stream?t=${this.token}`);
+      for (const k of ['order', 'sync', 'published']) this.stream.addEventListener(k, () => this.refresh(id));
+      this.stream.onopen = () => this.refresh(id);       // catch up after a dropped connection
+    }
+  },
+  mounted() {
+    this.load();
+    window.addEventListener('message', e => { if (e.data && e.data.type === 'payment' && this.order) this.refresh(this.order.id); });
+    window.demo = { go: v => { this.view = v; }, vm: this };
+  }
+});
+app.use(Quasar); app.mount('#app');
+</script>
+</body>
+</html>
